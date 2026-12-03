@@ -20,6 +20,11 @@ Code/commits/PRs: normal. Off: "stop caveman" / "normal mode".
   - Otherwise, review must come from the user.
 - Private/work-specific rules (same authority as this file): @~/private-config/agents/rigetti.md
 
+### Writing code
+
+- Do not write new inline comments unless asked to do so.
+- Unless explicitly requested, never write a comment stating the previous state of the code or explaining why a change was made, or what alternate approaches were rejected.
+
 ### Source control
 
 - I use `jj` (Jujutsu) — git is in headless mode.
@@ -44,10 +49,15 @@ Code/commits/PRs: normal. Off: "stop caveman" / "normal mode".
 <important if="you are starting work on a completely new change">
 - Look for existing clones of the repositories involved under `~/workspace`.
   - If none exists, prompt the user to approve `jj git clone`.
-    The clone should go in `~/workspace` unless otherwise specified.
+    - The clone should go in `~/workspace` unless otherwise specified.
+    - After cloning, search the repo for mentions of AI/LLM usage in the README and other repo contribution guidance.
+      Notify the user if LLM usage is mentioned one way or the other.
+      If the policy is restrictive (especially if LLM usage is forbidden),
+      do not proceed without further guidance.
   - If a clone already exists, create a *new* `jj` workspace for the change,
     under `~/workspace/alt`.
     Ensure the workspace is up-to-date with the default branch on the remote.
+- Always follow the contribution guide if one exists.
 </important>
 
 <important if="you are prompted to create or update an MR (merge request) or PR (pull request)">
@@ -56,6 +66,8 @@ Code/commits/PRs: normal. Off: "stop caveman" / "normal mode".
 - Once the user has approved a design,
   assume that the user will have limited availability to participate in the work.
   Record assumptions and choices made along the way in a markdown document called `agent-choices.md`.
+  - Once the user starts iterating on the MR/PR interactively,
+    stop updating `agent-choices.md` unless the user asks.
 - You (and subagents) have permission to create new bookmarks and commits,
   to push your bookmarks, and to open *draft* MRs or PRs using `gh` or `glab`.
 - You (and subagents) have permission to trigger manually-run CI jobs in the relevant MR(s)/PR(s).

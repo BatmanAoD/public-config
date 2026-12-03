@@ -4,6 +4,10 @@ config = wezterm.config_builder()
 
 config.default_cwd = wezterm.home_dir
 config.audible_bell = "Disabled"
+config.visual_bell = {
+    fade_in_duration_ms = 0,
+    fade_out_duration_ms = 0,
+}
 
 config.launch_menu = {
     {
@@ -89,6 +93,6 @@ config.window_frame = {
   border_bottom_color = 'grey',
 }
 
-config.selection_word_boundary = " \t\n{}[]()\"'`*&^%$#@!:"
+config.selection_word_boundary = " \t\n{}[]()\"'`*&^%$@!:"
 
 return config

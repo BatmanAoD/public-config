@@ -17,11 +17,11 @@ certs
 # Go debugging
 __debug_bin*
 
-# Never ignore .github or .gitlab files
-!/.github/
-!/.gitlab*
-# ...this one is primarily for RipGrep use across repo boundaries:
-# don't ignore gitlab-CI files, even when they're not at the root of the current repo.
+# Never ignore .github or .gitlab files.
+# For RipGrep use across repo boundaries,
+# the rule doesn't assume these are at the repo root.
+!.github/
+!.gitlab*
 !.gitlab-ci.yml
 
 .tmp/

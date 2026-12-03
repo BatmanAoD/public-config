@@ -17,6 +17,9 @@
     ui = true
 
 [credential]
+	# Remove any globally-enabled helpers, such as osxkeychain
+	# (This is necessary due to how Git's credential logic works, not a standard part of git-config.)
+	helper =
 	helper = /usr/local/bin/git-credential-manager
 	gitLabAuthModes = browser
 
