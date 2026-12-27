@@ -6,11 +6,6 @@ if $USING_STDERRED; then
     alias toerr="perl -n -e 'print STDERR \$_; \$lines = \$.;' -e 'END { exit \$lines }'"
 fi
 
-# print a large notification when command completes
-loud() {
-    eval "$@" ; bigresult $?
-}
-
 # 'echo' with simple 'tput' magic
 say() {
     declare -A tput_sanity_map
