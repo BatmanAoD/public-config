@@ -27,3 +27,6 @@ __debug_bin*
 .tmp/
 
 **/.claude/settings.local.json
+
+# Agent scratch notes, kept locally
+agent-choices.md

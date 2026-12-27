@@ -1,0 +1,56 @@
+name evans
+bin evans
+version "0.10.11"
+about "Expressive universal gRPC client"
+usage "evans [global options] <command>"
+
+flag "-s --silent" global=#true help="Hide redundant output"
+flag "--path <paths>" global=#true var=#true help="Comma-separated proto file paths"
+flag "--proto <files>" global=#true var=#true help="Comma-separated proto file names"
+flag "--host <host>" global=#true help="gRPC server host"
+flag "-p --port <port>" global=#true default="50051" help="gRPC server port"
+flag "--header <key=value>" global=#true var=#true help="Default headers set on each request"
+flag "--web" global=#true help="Use gRPC-Web protocol"
+flag "-r --reflection" global=#true help="Use gRPC reflection"
+flag "-t --tls" global=#true help="Use a secure TLS connection"
+flag "--cacert <file>" global=#true help="CA certificate file for verifying the server"
+flag "--cert <file>" global=#true help="Certificate file for mutual TLS auth (requires --certkey)"
+flag "--certkey <file>" global=#true help="Private key file for mutual TLS auth (requires --cert)"
+flag "--servername <name>" global=#true help="Override the server name used to verify the hostname"
+flag "-e --edit" global=#true help="Edit the project config file with $EDITOR"
+flag "--edit-global" global=#true help="Edit the global config file with $EDITOR"
+flag "--verbose" global=#true help="Verbose output"
+flag "-v --version" help="Display version and exit"
+
+cmd repl help="REPL mode" {
+    flag "--package <package>" help="Default package"
+    flag "--service <service>" help="Default service"
+}
+
+cmd cli help="CLI mode" subcommand_required=#true {
+    cmd call help="Call a method" {
+        alias c
+        flag "--enrich" help="Include header, message, trailer and status in output"
+        flag "--emit-defaults" help="Render fields with default values"
+        flag "-o --output <format>" default="curl" help="Output format" {
+            arg "<format>" {
+                choices json curl
+            }
+        }
+        flag "-f --file <file>" help="Script file to execute"
+        arg "<method>" help="Fully-qualified method name (package.Service.Method)"
+    }
+    cmd desc help="Describe the descriptor of a symbol" {
+        alias describe
+        arg "[symbol]" help="Fully-qualified symbol name"
+    }
+    cmd list help="List services or methods" {
+        alias ls show
+        flag "-o --output <format>" default="name" help="Output format" {
+            arg "<format>" {
+                choices json name
+            }
+        }
+        arg "[name]" help="Fully-qualified service or method name"
+    }
+}

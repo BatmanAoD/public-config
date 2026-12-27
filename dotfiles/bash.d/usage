@@ -1,0 +1,10 @@
+command -v usage >/dev/null && source <(usage g completion-init bash)
+
+if command -v usage >/dev/null; then
+    for _spec in ~/public-config/custom_completion_specs/*.usage.kdl; do
+        [ -f "$_spec" ] || continue
+        _name=$(basename "$_spec" .usage.kdl)
+        usage generate completion bash "$_name" --file "$_spec" --install >/dev/null 2>&1
+    done
+    unset _spec _name
+fi

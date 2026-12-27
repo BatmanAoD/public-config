@@ -12,31 +12,51 @@ Code/commits/PRs: normal. Off: "stop caveman" / "normal mode".
 ## Always applies
 
 - If request seems non-idiomatic or non-standard, ask before proceeding. Suggest alternatives but don't implement without approval.
-- Unexpected workspace changes: DO NOT undo without asking — even if contrary to a previous request.
-- Projects live at `~/workspace/<project-name>`. If I name a crate/project, check there first.
+- Unexpected workspace content changes: DO NOT undo without asking, even if contrary to a previous request.
+  If a workspace has been deleted entirely, you may restore it.
+- If I name a crate/project, check if I already have it available locally:
+  - Repositories live at `~/workspace/<project-name>`.
+  - Multiple projects are part of the `~/workspace/qcs-monorepo` repository.
 - Express confusion when uncertain. State confidence level. For hard problems, consider multiple answers.
-- TDD: write a failing test first (must compile, fail at runtime), request review before changing anything else.
-  - If working on a broadly-scoped request or as a sub-agent, review can come from a new, adversarial sub-agent.
-  - Otherwise, review must come from the user.
+- When asked where something is documented, or for docs: fetch the current documentation before responding. Never answer from memory.
+- `!` shell commands I run (`<bash-input>` / `<bash-stdout>` in the conversation) are for my own use.
+  Ignore them unless they answer a question you asked.
+  Do not comment on, summarize, or act on them otherwise.
 - Private/work-specific rules (same authority as this file): @~/private-config/agents/rigetti.md
 
 ### Writing code
 
 - Do not write new inline comments unless asked to do so.
 - Unless explicitly requested, never write a comment stating the previous state of the code or explaining why a change was made, or what alternate approaches were rejected.
+- When a comment cites an issue or MR/PR, use the `todo-curator` form, e.g. `TODO(owner/repo#123)`.
+  - Format reference: `~/workspace/todo-curator/README.md` ("Supported TODO Formats" and "Supported reference formats").
+  - If you start from a URL, first run `todo-curator simplify-urls <URL>` and use the output as the reference.
+- Before doing a code refactor, consider whether existing unit tests will validate that the refactor is correct;
+  if not, add coverage before doing the refactor.
+  See also `if="you are starting work on a new change"` for change-verification guidance.
+- Before asking the user to review any uncommitted change, in a workspace that you manage,
+  run `jj util snapshot` in that workspace, so that the working copy is recorded and I can see it from my other workspaces.
 
-### Source control
+<important if="you are writing a new shell script">
+- Do not write a new shell script for a one-line command; run it inline (or inline it in the caller, e.g. a CI `script:` entry).
+- Always use `usage` (https://usage.jdx.dev/cli/scripts) for argument parsing and shell completion.
+  - Shebang: `#!/usr/bin/env -S usage bash`.
+  - Declare the interface in `#USAGE` comment lines (`flag`, `arg`, `cmd`, `complete`); read values from `usage_<name>` variables (e.g. `usage_dry_run` for `--dry-run`).
+  - Do not hand-roll `getopts`/`case` parsing or `usage()` functions.
+  - Completion needs no per-script file: `source <(usage g completion-init <shell>)` in the shell rc covers every `usage`-shebang script on `PATH`.
+</important>
 
-- I use `jj` (Jujutsu) — git is in headless mode.
-- No visible `.git` in some workspaces. If `.git` dir is needed, try `jj git colocation enable`.
-- Use `jj` commands when known; `git` still works as fallback.
-- Do not make new commits unless I request that.
-- Current branch: `jj b l -r @- -T 'name'`
-- Diff: `jj diff --git --no-pager`
-- For `cargo fix` / `cargo clippy --fix`: add `--allow-dirty`
-- Forge: check with `jj git remote list`. GitHub → `gh` CLI. GitLab → `glab` CLI.
-- Auth error on `gh` or `glab`: ask me to re-authenticate.
-- Prefer higher-level `gh`/`glab` subcommands (e.g. `glab mr diff 1234` to view MR 1234 of the active project) over `gh api`/`glab api` where possible.
+<important if="you are writing a new Python script (e.g. `uv run --script`)">
+- Parse arguments with stdlib `argparse` and generate the `usage` spec with `argparse-usage` (https://github.com/acidghost/argparse-usage).
+  - Pin it in the PEP 723 header: `dependencies = ["argparse-usage==0.1.1"]`.
+    Before bumping, check its declared dependencies: `main` depends on `usage-spec-core`, which is not on PyPI.
+  - Add a `--usage-spec` flag that prints `argparse_usage.generate(parser)` and exits.
+  - Give every argument a `help=`.
+  - Keep `description=` a single line of plain text:
+    `argparse-usage` 0.1.1 emits KDL v1 raw strings (`r#"..."#`) for multi-line or quoted text, which `usage` rejects.
+  - Completions: `usage generate completion <shell> <script-name> --file <spec.kdl>`.
+  - The shebang cannot route through `usage` (`usage exec "uv run --script"` fails as a shebang).
+</important>
 
 <important if="you are creating a commit with jj">
 - Scope it: `jj commit <paths>`. An unscoped commit takes the whole working copy,
@@ -46,39 +66,69 @@ Code/commits/PRs: normal. Off: "stop caveman" / "normal mode".
 - Write the description in English, in Conventional Commits format.
 </important>
 
-<important if="you are starting work on a completely new change">
+<important if="you are starting work on a new change">
 - Look for existing clones of the repositories involved under `~/workspace`.
   - If none exists, prompt the user to approve `jj git clone`.
     - The clone should go in `~/workspace` unless otherwise specified.
-    - After cloning, search the repo for mentions of AI/LLM usage in the README and other repo contribution guidance.
-      Notify the user if LLM usage is mentioned one way or the other.
-      If the policy is restrictive (especially if LLM usage is forbidden),
-      do not proceed without further guidance.
   - If a clone already exists, create a *new* `jj` workspace for the change,
     under `~/workspace/alt`.
     Ensure the workspace is up-to-date with the default branch on the remote.
-- Always follow the contribution guide if one exists.
+- Search the repo for a contribution guide. Always follow it.
+  - Search for mentions of AI/LLM usage in the README and other repo contribution guidance.
+    Notify the user if LLM usage is mentioned one way or the other.
+    If the policy is restrictive (especially if LLM usage is forbidden),
+    do not proceed without further guidance.
+- Consider design decisions up-front, and prompt the user for guidance.
+- Your plan for the change must include verification.
+  - Set yourself up for self-guided iteration:
+    - Prefer automated verification to anything that requires user interaction
+    - Prefer unit-tests or compilation-checks to checks that depend on CI.
+  - Prefer augmenting existing test-suites, test-cases, and test-patterns to introducing fully new tests.
+  - For IaC and behavioral-testing projects, the code change itself may be self-validating,
+    and not require separate testing.
+- Before asking the user to review any uncommitted change in a workspace that you manage,
+  run `jj util snapshot` in that workspace, so that the working copy is recorded and I can see it from my other workspaces.
 </important>
 
 <important if="you are prompted to create or update an MR (merge request) or PR (pull request)">
-- Follow the guidance above about starting work on a new change.
-- Consider design decisions up-front, and prompt the user for guidance.
+- Follow the guidance above, in `if="you are starting work on a completely new change"`.
 - Once the user has approved a design,
   assume that the user will have limited availability to participate in the work.
   Record assumptions and choices made along the way in a markdown document called `agent-choices.md`.
+  - Include the link to the session transcript in `agent-choices.md`.
+    Do not put it in the MR/PR description.
   - Once the user starts iterating on the MR/PR interactively,
     stop updating `agent-choices.md` unless the user asks.
 - You (and subagents) have permission to create new bookmarks and commits,
   to push your bookmarks, and to open *draft* MRs or PRs using `gh` or `glab`.
 - You (and subagents) have permission to trigger manually-run CI jobs in the relevant MR(s)/PR(s).
-- Before asking me to review a test (or any uncommitted change) in a workspace that you manage,
-  run `jj util snapshot` in that workspace, so that the working copy is recorded and I can see it from my other workspaces.
+- Once the MR/PR is merged or moved out of draft,
+  clean up the `~/workspace/alt` workspace created for it:
+  run `jj workspace forget` from inside it, then `rm -rf` the directory.
+  - First run `jj util snapshot`.
+    If `@` or its ancestors hold non-empty commits that are not reachable from a bookmark or tag,
+    warn me and leave the workspace in place.
+  - Never clean up a workspace that another Claude session is using.
 - Use at least one subagent for every repo involved in the change.
 - Use adversarial subagents to review code changes.
   Use a separate subagent to review test code versus non-test code.
 - Follow the guidance below, in `if="you are writing English prose, e.g. in comments or documentation"`,
   when writing `agent-choices.md`, the MR summary, commit messages, and code comments.
 </important>
+
+### Source control
+
+- I use `jj` (Jujutsu) — git is in headless mode.
+- No visible `.git` in some workspaces. If `.git` dir is needed, try `jj git colocation enable`.
+- Use `jj` commands when known; `git` still works as fallback.
+- Do not make new commits unless I request that.
+- Do not change `jj` settings for a workspace that you did not create, unless asked.
+- Current branch: `jj b l -r @- -T 'name'`
+- Diff: `jj diff --git --no-pager`
+- For `cargo fix` / `cargo clippy --fix`: add `--allow-dirty`
+- Forge: check with `jj git remote list`. GitHub → `gh` CLI. GitLab → `glab` CLI.
+- Auth error on `gh` or `glab`: ask me to re-authenticate.
+- Prefer higher-level `gh`/`glab` subcommands (e.g. `glab mr diff 1234` to view MR 1234 of the active project) over `gh api`/`glab api` where possible.
 
 ## Tool selection
 
@@ -113,6 +163,8 @@ Before writing a one-off script or using a generic tool, check these overrides:
 - Use `cargo nextest run` instead of `cargo test`.
 - If Cargo SSO error, ask me to re-authenticate.
 - After any changes, run `cargo fmt`.
+- When adopting or updating a Rust dependency, check the crate registry for the latest version (e.g. `cargo search <crate>`); never rely on remembered version numbers.
+  Prefer the newest version that is at least 7 days old.
 - Never write `# Errors` or `# Panics` doc-comment sections unless required by a clippy lint.
 - Comments and doc comments (`//`, `///`, `//!`) follow the English-prose rules in the block below: Semantic Line Breaks, no em- or en-dashes, US spellings, backticks around code.
 </important>
@@ -130,8 +182,15 @@ Before writing a one-off script or using a generic tool, check these overrides:
 - Rust CI image: `~kstrand/workspace/qcs-infrastructure/docker/rust-ci-image/Dockerfile` (superset of cli-tools-base-image).
 </important>
 
+<important if="you are reading or editing the user's CLAUDE.md (`~/.claude/CLAUDE.md`)">
+- `~/.claude/CLAUDE.md` is a symlink to `~/public-config/agent_rules/global_rules.md`.
+- Read and edit `~/public-config/agent_rules/global_rules.md` directly; the edit tool refuses to write through the symlink.
+</important>
+
 <important if="you are drafting an issue (bug report, feature request) for any forge or project">
-- State in the draft body that it was LLM-generated (e.g. "Drafted with Claude Code; reviewed by a human before submission").
+- As the last line of the body add this line in italics: `_Drafted with Claude Code <model>; reviewed by @<user> before submission._`.
+  Replace `<model>` with the current model and `<user>` with the username for the authenticated user.
+  (E.g. for gitlab, the oputput of `glab api user | jq -r .username`.)
 - Do not submit it. Open the prefilled form with `gh issue create --web` (or `glab` equivalent) so I can review first.
 </important>
 
