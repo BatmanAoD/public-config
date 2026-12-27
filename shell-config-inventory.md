@@ -176,7 +176,7 @@ Sourced early, because Bash expands aliases when a function is defined.
 | `git`: `gocfg`, `pullcfg`, `pushcfg` | Manage this repository | 0 |
 | `git`: `dogegit` | `wow`, `such`, `very`, etc. as Git aliases | 0 |
 | `homebrew` | Linuxbrew `shellenv` | n/a |
-| `third-party` | `fzf`, AWS completion, optional Carapace, `eza`, `sccache` | n/a |
+| `third-party` | `fzf`, AWS completion, `eza`, `sccache` | n/a |
 | `desktop` | `start_xwin` (Cygwin) | 0 |
 | `startup_notes`: `print_notes`, `mknote`, `delnote` | Print `startup_notes/` in each new shell; add or remove notes | 0 (printing is indirect) |
 
@@ -210,7 +210,7 @@ Summarized from all `TODO` and `XXX` comments in shell configuration, `install`,
 |---|---|
 | Loading | Show version info; reload Windows environment; source `bootstrap` from `bash.d` instead of `bashrc`; locate the config via the bootstrap script instead of a user-name list |
 | `sh.d/env` | Edit variables other than `PATH`; handle trailing slashes; enable prepend/remove without `eval`; port the Bash editor logic |
-| Portability | Configure Nushell to use `sh.d` (`profile`); Nushell and Carapace (`install`) |
+| Portability | Configure Nushell to use `sh.d` (`profile`); Nushell (`install`) |
 | Prompt | Try `bash-preexec`; make the `PROMPT_COMMAND` duplicate check robust; report the `starship` ordering bug |
 | Editor | Cygwin/native Windows editor detection; fragile WSL check |
 | Pager | Make Vim work as pager, and record what was wrong with it |

@@ -60,7 +60,7 @@ There is no tool which reliably turns POSIX functions into Nushell functions.
 ## Third-party tools
 
 [`starship`](https://starship.rs/guide/), [`zoxide`](https://github.com/ajeetdsouza/zoxide),
-[`atuin`](https://github.com/atuinsh/atuin), and [`carapace`](https://carapace-sh.github.io/carapace-bin/setup.html)
+and [`atuin`](https://github.com/atuinsh/atuin)
 support all four shells, each with its own init line.
 [`usage`](https://usage.jdx.dev/cli/completions) generates completions for all four,
 but `completion-init` is documented only for Bash, `zsh`, and `fish`;
@@ -93,7 +93,7 @@ which lists only background tasks and awkward variable interpolation (`$"($env.H
 | No `pushd` (relevant to `godir` and `back`) | [#4269](https://github.com/nushell/nushell/issues/4269) | Closed 2022-01. [`std/dirs`](https://www.nushell.sh/book/directory_stack.html) provides a stack (`dirs add`, `dirs drop`), but plain `cd` does not push onto it |
 | Bypassing and expanding aliases | [#4100](https://github.com/nushell/nushell/issues/4100), [#5552](https://github.com/nushell/nushell/issues/5552) | Closed; fish-style abbreviations landed in [#18197](https://github.com/nushell/nushell/pull/18197) |
 | External completions not available by default | [#5418](https://github.com/nushell/nushell/issues/5418) | Solved with `nu_scripts` completions |
-| Confusing `use` versus `source` errors (Starship, Carapace setup) | [#5275](https://github.com/nushell/nushell/issues/5275) | Closed; BatmanAoD still found the message confusing in 2023-09 |
+| Confusing `use` versus `source` errors (Starship setup, for example) | [#5275](https://github.com/nushell/nushell/issues/5275) | Closed; BatmanAoD still found the message confusing in 2023-09 |
 | Vi-mode keybindings undocumented | [reedline#382](https://github.com/nushell/reedline/issues/382) | Closed 2026-09 |
 | Windows and WSL problems | [#5043](https://github.com/nushell/nushell/issues/5043), [#4914](https://github.com/nushell/nushell/issues/4914), [#5109](https://github.com/nushell/nushell/issues/5109) | Closed 2022 |
 
