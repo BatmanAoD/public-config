@@ -1,0 +1,24 @@
+#!/bin/bash
+# The shebang is just to ensure that Vim knows how to highlight this file.
+
+# Load completion function
+complete -r
+if [[ -r /etc/bash_completion ]]; then
+     . /etc/bash_completion
+fi
+if [[ -r /usr/local/etc/profile.d/bash_completion.sh ]]; then
+    . /usr/local/etc/profile.d/bash_completion.sh
+fi
+# TODO - figure out why OS X doesn't seem to have a standard way to install
+# Bash completions w/ Homebrew
+if [[ -r "$(brew --prefix)/etc/profile.d/bash_completion.sh" ]]; then
+    . "$(brew --prefix)/etc/profile.d/bash_completion.sh"
+fi
+if [[ -r "$HOME/.completions" ]]; then
+    for completion in "$HOME/.completions"/*.bash; do
+        . "$completion"
+    done
+fi
+hash kubectl 2>/dev/null && . <(kubectl completion bash)
+hash jj 2>/dev/null && . <(COMPLETE=bash jj)
+set completion-ignore-case on

@@ -1,0 +1,70 @@
+#!/bin/bash
+# The shebang is just to ensure that Vim knows how to highlight this file.
+
+if $USING_STDERRED; then
+    # This is more useful than >&2 when using stderred. (use with | )
+    alias toerr="perl -n -e 'print STDERR \$_; \$lines = \$.;' -e 'END { exit \$lines }'"
+fi
+
+# print a large notification when command completes
+loud() {
+    eval "$@" ; bigresult $?
+}
+
+# 'echo' with simple 'tput' magic
+say() {
+    declare -A tput_sanity_map
+    tput_sanity_map[black]="setaf 0"
+    tput_sanity_map[red]="setaf 1"
+    tput_sanity_map[green]="setaf 2"
+    tput_sanity_map[yellow]="setaf 3"
+    tput_sanity_map[blue]="setaf 4"
+    tput_sanity_map[magenta]="setaf 5"
+    tput_sanity_map[cyan]="setaf 6"
+    tput_sanity_map[white]="setaf 7"
+    tput_sanity_map[bold]=bold
+    tput_sanity_map[dim]=dim
+    tput_sanity_map[uline]=smul
+    echo_opts=
+    if [[ $# -eq 0 ]]; then
+        echo 'USAGE: say [black|red|green...|bold|dim|uline...] "string"' >&2
+        return
+    fi
+    if [[ $1 == "-h" || $1 == "--help" ]]; then
+        echo "Options are:"
+        for i in "${!tput_sanity_map[@]}"; do
+            echo "$(tput ${tput_sanity_map[$i]})$i$(tput sgr0)"
+        done
+        return
+    fi
+    while [[ $# -gt 1 ]]; do
+        if [[ "$1" =~ ^- ]]; then
+            echo_opts="$echo_opts $1"
+        elif [[ -z ${tput_sanity_map[$1]} ]]; then
+            break
+        else
+            tput ${tput_sanity_map[$1]}
+        fi
+        shift
+    done
+    # If we did *not* break out of the above loop, this will be equivalent to
+    # 'echo $1'
+    echo $echo_opts "$@"
+    tput sgr0
+}
+
+# From https://github.com/kepkin/dev-shell-essentials/blob/master/highlight.sh
+highlight() {
+    declare -A fg_color_map
+    fg_color_map[black]=30
+    fg_color_map[red]=31
+    fg_color_map[green]=32
+    fg_color_map[yellow]=33
+    fg_color_map[blue]=34
+    fg_color_map[magenta]=35
+    fg_color_map[cyan]=36
+
+    fg_c=$(echo -e "\e[1;${fg_color_map[$1]}m")
+    c_rs=$'\e[0m'
+    sed s"/$2/$fg_c\0$c_rs/g"
+}

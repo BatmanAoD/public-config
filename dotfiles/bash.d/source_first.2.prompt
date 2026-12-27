@@ -1,0 +1,60 @@
+#!/bin/bash
+# The shebang is just to ensure that Vim knows how to highlight this file.
+
+add_prompt_command () {
+    # Adapted from how `starship` handles this
+    # A nicer way to handle this would be have a 'prompt-command-array`.... too
+    # bad that's not a built-in feature, but it shouldn't be too hard to do it
+    # myself.
+    # TODO someone has already written this; try it out:
+    # https://github.com/rcaloras/bash-preexec
+    # Zsh actually does use arrays for its hooks:
+    # http://zsh.sourceforge.net/Doc/Release/Functions.html#Hook-Functions
+    if [[ -z "$PROMPT_COMMAND" ]]; then
+        PROMPT_COMMAND="$1"
+    # TODO this check is not very robust. A better way would be to split the
+    # prompt-command into an array based on `;`, then check each element.
+    elif [[ "$PROMPT_COMMAND" != *"$1"* ]]; then
+        # Remove any trailing semicolon before appending
+        PROMPT_COMMAND="${PROMPT_COMMAND%;};$1;"
+    fi
+}
+
+if hash starship 2>/dev/null; then
+    # TODO `starship init bash` is re-adding the prompt-command, because it
+    # assumes that `starship_precmd` comes _last_.
+    # Submit a bug report for this.
+    # It actually makes some sense to _want_ starship_precmd to come last,
+    # but the init command should _ensure_ that rather than behaving badly if
+    # it doesn't.
+    # So for now, the workaround is... run the init (which generates the
+    # precomd and preexec functions), then restore the previous PROMPT_COMMAND,
+    # then add `starship_precmd`.
+    SAVED_PROMPT_COMMAND="$PROMPT_COMMAND"
+    eval "$(starship init bash)"
+    PROMPT_COMMAND="$SAVED_PROMPT_COMMAND"
+    add_prompt_command starship_precmd
+else
+    # Set the prompt
+    PS1='\h|\W> '
+    # Make it cyan
+    PS1="\[\e[0;36m\]${PS1}\[\e[m\]"
+    # If root, make that obvious
+    if [[ $(whoami) == root ]]; then
+        PS1="\[\e[0;31m\]\u@\[\e[m\]${PS1}"
+    elif ! ${id_is_known}; then
+        PS1="\[\e[0;33m\]\u@\[\e[m\]${PS1}"
+    fi
+fi
+
+set_title() {
+    if [[ -n $1 ]]; then
+        newtitle=$1
+    else
+        newtitle="$(curr_proj)"
+    fi
+    echo -en "\e]0;${newtitle}\007"
+}
+
+# Ensure the title is always the cwd (some commands, such as `claude`, can leave it blank)
+add_prompt_command set_title

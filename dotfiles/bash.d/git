@@ -1,0 +1,23 @@
+#!/bin/bash
+# The shebang is just to ensure that Vim knows how to highlight this file.
+
+# Other config-related aliases
+if [[ -n "$CONFIG_DIR" ]]; then
+    alias gocfg="godir $CONFIG_DIR/.git"
+    alias pullcfg="(cd $CONFIG_DIR; git pull)"
+    alias pushcfg="(cd $CONFIG_DIR; git commit -a; git push)"
+fi
+# TODO consider doing the same for private config
+
+# make some aliases for "doge"-style git.
+function dogegit() {
+    alias much=git
+    alias many=git
+    alias so=git
+    alias very=git
+    alias such=git
+    alias wow='git status'
+    # From my gitconfig
+    alias amaze='git lg'
+    alias excite='git lg2'
+}

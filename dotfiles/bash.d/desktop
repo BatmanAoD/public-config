@@ -1,0 +1,28 @@
+#!/bin/bash
+# The shebang is just to ensure that Vim knows how to highlight this file.
+
+# TODO: How to check if running i3?
+# ...or, is there a better way to generically interact with a window manager?
+if false; then
+    # generic i3 commands
+    alias qi=i3-msg
+
+    # create arbitrary workspace
+    alias qwks='i3-msg workspace'
+    alias iwks=qwks
+    # move to arbitrary workspace
+    alias ic='qi workspace'
+    alias qc='ic'
+fi
+
+if $CYGWIN; then
+    start_xwin ()
+    {
+        if ! pgrep XWin > /dev/null; then
+            startxwin &> $(mktemp /tmp/xwin_stdout_XXXXXX)
+        fi
+        if pgrep XWin > /dev/null; then # Check for success
+            export DISPLAY=localhost:0
+        fi
+    }
+fi

@@ -1,0 +1,272 @@
+#!/bin/bash
+# The shebang is just to ensure that Vim knows how to highlight this file.
+
+# Wrappers for basic file utilities, and functions for handling files and paths.
+# Bash expands aliases when a function is *defined*, so these must be sourced
+# before the files that define functions.
+
+alias expand='echo '
+
+# Allow aliases with `sudo` and `xargs`
+alias sudo='sudo '
+alias xargs='xargs '
+
+# GNU utilities are more feature-rich.
+if [[ -n "$CONFIG_DIR" ]]; then
+    # The most important one is 'readlink'.
+    readlink --version 2>/dev/null | grep -q GNU
+    if [[ $? -ne 0 ]]; then
+        # recommended by https://gist.github.com/skyzyx/3438280b18e4f7c490db8a2a2ca0b9da
+        BREW_BIN="/usr/local/bin/brew"
+        if [ -f "$(brew --prefix)/bin/brew" ]; then
+            BREW_BIN="$(brew --prefix)/bin/brew"
+        fi
+        if type "${BREW_BIN}" &> /dev/null; then
+            export BREW_PREFIX="$("${BREW_BIN}" --prefix)"
+            for bindir in "${BREW_PREFIX}/opt/"*"/libexec/gnubin"; do export PATH=$bindir:$PATH; done
+            for bindir in "${BREW_PREFIX}/opt/"*"/bin"; do export PATH=$bindir:$PATH; done
+            for mandir in "${BREW_PREFIX}/opt/"*"/libexec/gnuman"; do export MANPATH=$mandir:$MANPATH; done
+            for mandir in "${BREW_PREFIX}/opt/"*"/share/man/man1"; do export MANPATH=$mandir:$MANPATH; done
+        fi
+        # repeat the same check
+        readlink --version 2>/dev/null | grep -q GNU
+        if [[ $? -ne 0 ]]; then
+            # If we haven't installed `greadlink`, and `readlink --version` isn't GNU,
+            # then we don't have GNU utilities available.
+            echo "warning: GNU utilities not available."
+        fi
+    fi
+fi
+
+if ls --version 2>/dev/null | grep -w GNU -q ; then
+   alias ls="ls -F --color --dereference-command-line-symlink-to-dir"
+   alias lsplain="ls --format=single-column --indicator-style=none --color=none"
+else
+   alias ls="ls -F"
+   alias lsplain="\ls | column  -c"
+fi
+
+alias ll="ls -lA"
+
+alias cp="cp -i"
+alias mv="mv -i"
+alias mkdir="mkdir -p"
+alias chomd=chmod
+
+alias follow="clear && tail -F -n +0"
+
+alias addpath=ensure_on_path_if_exists
+
+# Find a script to generically open files
+if $WSL || $WINDOWS; then
+    if hash wsl-open 2>/dev/null; then
+        # TODO use xdg-open, which should call wsl-open? (Mailcap must be
+        # configured for this)
+        alias open=wsl-open
+        # XXX TODO for files without an extension:
+        # https://superuser.com/q/13653
+    else
+        # In git-bash, etc
+        if hash start 2>/dev/null; then
+            # TODO: handle multiple files, other args?
+            # See 'wsl_batch' function
+            win-open () {
+                start "" "$(absp "$1")"
+            }
+        else
+            win-open () {
+                wsl_batch start "$@"
+            }
+        fi
+        alias open=win-open
+    fi
+elif $MAC_OSX; then
+    # Mac OS X already has an 'open' command that behaves appropriately.
+    :
+# Other possibilities are ordered roughly in terms of how generic & modern they
+# are
+elif hash xdg-open 2>/dev/null; then
+    alias open=xdg-open
+elif hash gvfs-open 2>/dev/null; then
+    alias open=gvfs-open
+elif hash gnome-open 2>/dev/null; then
+    alias open=gnome-open
+elif hash kde-open 2>/dev/null; then
+    alias open=kde-open
+else
+    no-open () {
+        echo "No 'open' utility found!"
+    }
+    alias open=no-open
+fi
+
+# Overridden by Avago config to have better network awareness
+alias absp=abspath
+
+# default is stupid
+alias find='find -H'
+
+alias more="$PAGER"
+alias moer="$PAGER"
+alias mroe="$PAGER"
+alias mreo="$PAGER"
+alias meor="$PAGER"
+alias mero="$PAGER"
+alias mor="$PAGER"
+alias mo="$PAGER"
+alias less="$PAGER"
+alias p="$PAGER"
+
+# Use '-U' because otherwise this causes unacceptable slowdown in dirs with
+# lots of entries.
+alias lsd='echo "DIR:" && pwd && echo "*    *    *    *" && ls -U'
+alias cls='clear; clear; clear; lsd'
+
+type bat &>/dev/null
+if [[ $? -eq 0 ]]; then
+    alias cat='bat -P --theme="DarkNeon"'
+    # OneHalfLight and OneHalfDark are the only readable themes on Git-Bash on
+    # Windows.
+    # TODO figure out a way to pick the theme intelligently...
+    # alias mdcat="bat --theme=OneHalfLight --plain"
+    alias mdcat="bat -P --theme=DarkNeon --plain"
+else
+    # avoid accidentally messing up shell with control characters when using
+    # cat on binary files
+    alias cat='cat -v'
+    alias mdcat=\cat
+fi
+
+# Returns 0 if the file path *or any parent dirs* is a symlink
+is_symlink () {
+    if [[ -L "$1" ]]; then
+        return 0
+    fi
+    parent="$(dirname -- "$1")"
+    if [[ ! -e "$parent" || "$parent" = "$1" ]]; then
+        # This is not actually a file argument, or we have reached the "top
+        # level" (not root unless we had an abspath)
+        return 1
+    fi
+    is_symlink "$parent"
+}
+
+# If the path is under a home dir, replace with the correct ~usrname
+tildepath() {
+    if [[ -n "$1" ]]; then
+        targ="$1"
+    else
+        targ="$PWD"
+    fi
+    # To do this, determine who owns it; presumably, if it's under a
+    # homedir, that user should own it.
+    # NOTE: this will cause an error on nonexistent files.
+    # TODO: Will this work with users that have spaces in their names?
+    tmp_usr="$(ls -l -d -- "$targ" | awk '{print $3}')"
+    # Figure out what "readlink" outputs for that user's home dir.
+    home_parent="$(eval readlink -f -- ~"${tmp_usr}")"
+    # Do the replacement if possible. Otherwise, assume it's not under
+    # a home dir.
+    echo "${targ/#${home_parent}/~${tmp_usr}}"
+}
+
+# get an absolute path
+abspath() {
+    if [[ $# -eq 0 ]]; then
+        targ="$PWD"
+    elif [[ $# -eq 1 ]]; then
+        targ="$1"
+    else
+        for targ in "$@"; do
+            abspath "$targ"
+        done
+        return
+    fi
+    local tmp_path="$(readlink -f -- "$targ")"
+    # If on Windows, try to get a Windows path
+    if $WINDOWS && hash cygpath 2>/dev/null; then
+        tmp_path="$(cygpath -w -- "$tmp_path")"
+    elif $WSL; then
+        # If the file does not yet exist, wslpath will fail. Split off the
+        # filename so that wslpath only fails if the directory does not yet
+        # exist.
+        local dirname="$(dirname "$tmp_path")"
+        local basename="$(basename "$tmp_path")"
+        tmp_path="$(wslpath -wa -- "$dirname")"
+        tmp_path="$tmp_path"'\'"$basename"
+    # Otherwise, try to substitute out `~<usr>`
+    else
+        tmp_path="$(tildepath "$tmp_path")"
+    fi
+    echo $tmp_path
+}
+
+swaptwo() {
+    local tmpfile
+    tmpfile=$(mktemp $TMP/fswapXXXXXXXXX)
+    trap "rm -f $tmpfile; trap - RETURN" RETURN
+    #TODO for safety, check permissions first
+    mv -f $1 $tmpfile
+    mv -f $2 $1
+    mv -f $tmpfile $1
+}
+
+fswap() {
+    local src dst files
+    src=
+    dst=
+    files=
+    while [[ $# -ne 0 ]]; do
+        case $1 in
+            --from|-f|--source|-s) src=$2; shift;;
+            --to|-t|--dest*|-d) dst=$2; shift;;
+            *) files="${files} $1";;
+        esac
+        shift
+    done
+    if [[ -z $dst || -z $src ]]; then
+        swaptwo $files
+    else
+        if [[ -n $files ]]; then
+            files=$(\ls $src)
+        fi
+        for fname in $files; do
+            swaptwo $src/$fname $dst/$fname
+        done
+    fi
+}
+
+# check if file $1 contains $2
+# TODO use 'comm' instead.
+contains() {
+    if [[ $(diff $1 $2 | grep -P "^<") == "" ]]; then
+        echo $1 contains $2
+        return 0
+    else
+        return 1
+    fi;
+}
+
+# Easy extract
+# I think this is from http://stackoverflow.com/a/27433887/1858225
+extract () {
+  if [ -f "$1" ] ; then
+      case "$1" in
+          *.tar.bz2)   tar xvjf "$1"    ;;
+          *.tar.gz)    tar xvzf "$1"    ;;
+          *.tar.xz)    tar xJf "$1"    ;;
+          *.bz2)       bunzip2 "$1"     ;;
+          *.rar)       rar x "$1"       ;;
+          *.gz)        gunzip "$1"      ;;
+          *.tar)       tar xvf "$1"     ;;
+          *.tbz2)      tar xvjf "$1"    ;;
+          *.tgz)       tar xvzf "$1"    ;;
+          *.zip)       unzip "$1"       ;;
+          *.Z)         uncompress "$1"  ;;
+          *.7z)        7z x "$1"        ;;
+          *)           echo "don't know how to extract '$1'..." ;;
+      esac
+  else
+      echo "'$1' is not a valid file!"
+  fi
+}

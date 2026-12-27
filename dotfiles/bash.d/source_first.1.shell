@@ -130,74 +130,6 @@ fi
 # set -u                # attempting to expand unset variables is an error
 set -o monitor          # enable job control
 set -o vi               # vi command-line editing
-
-# Returns 0 if the file path *or any parent dirs* is a symlink
-is_symlink () {
-    if [[ -L "$1" ]]; then
-        return 0
-    fi
-    parent="$(dirname -- "$1")"
-    if [[ ! -e "$parent" || "$parent" = "$1" ]]; then
-        # This is not actually a file argument, or we have reached the "top
-        # level" (not root unless we had an abspath)
-        return 1
-    fi
-    is_symlink "$parent"
-}
-
-# Workaround for a gvim/git-bash oddity.
-# See https://stackoverflow.com/q/31167411/1858225
-if ! $WSL && ! hash gvim 2>/dev/null && type gvim.bat &>/dev/null; then
-    alias gvim=gvim.bat
-fi
-
-find_first_valid () {
-    while [[ $# -gt 0 ]]; do
-        if hash $1 2>/dev/null; then
-            echo $1
-            return
-        fi
-        shift
-    done
-    return 1
-}
-
-# TODO: The editor-finding logic no longer handles special cases for Cygwin or
-# native Windows. If this is needed at some point, check the git history for
-# notes on the old approaches, then...implement something better.
-editors="vim vi"
-if [[ -n $DISPLAY || $MAC_OSX || $WINDOWS ]]; then
-    editors="neovide nvim-qt gvim code $editors"
-fi
-export NEWWINDOW_EDIT_CMD=$(find_first_valid $editors)
-if [[ $? -ne 0 ]]; then
-    echo "no editor (even vi) found!" >&2
-else
-    case $NEWWINDOW_EDIT_CMD in
-        neovide)
-            VISUAL="$NEWWINDOW_EDIT_CMD --no-fork"
-            # Neovide does not fork by default.
-            # See https://github.com/neovide/neovide/pull/2512
-            export NEOVIDE_FORK=1
-            ;;
-        nvim-qt)
-            VISUAL="$NEWWINDOW_EDIT_CMD --no-fork"
-            ;;
-        gvim)
-            VISUAL="gvim -f"
-            ;;
-        code)
-            VISUAL="code --wait"
-            ;;
-        *)
-            VISUAL="NEWWINDOW_EDIT_CMD"
-            ;;
-    esac
-    EDITOR=$VISUAL
-fi
-
-export PEDITOR="$EDITOR"
-export EDOVER="$VISUAL"
 set -o ignoreeof          # do not let CNTL-D exit the shell
 shopt -s checkwinsize    # Reset LINES and COLUMNS after each command
 
@@ -205,52 +137,6 @@ shopt -s checkwinsize    # Reset LINES and COLUMNS after each command
 bind "set completion-ignore-case on"
 bind "set show-all-if-ambiguous on"
 bind Space:magic-space # ...for some reason this can't come earlier...?
-
-add_prompt_command () {
-    # Adapted from how `starship` handles this
-    # A nicer way to handle this would be have a 'prompt-command-array`.... too
-    # bad that's not a built-in feature, but it shouldn't be too hard to do it
-    # myself.
-    # TODO someone has already written this; try it out:
-    # https://github.com/rcaloras/bash-preexec
-    # Zsh actually does use arrays for its hooks:
-    # http://zsh.sourceforge.net/Doc/Release/Functions.html#Hook-Functions
-    if [[ -z "$PROMPT_COMMAND" ]]; then
-        PROMPT_COMMAND="$1"
-    # TODO this check is not very robust. A better way would be to split the
-    # prompt-command into an array based on `;`, then check each element.
-    elif [[ "$PROMPT_COMMAND" != *"$1"* ]]; then
-        # Remove any trailing semicolon before appending
-        PROMPT_COMMAND="${PROMPT_COMMAND%;};$1;"
-    fi
-}
-
-if hash starship 2>/dev/null; then
-    # TODO `starship init bash` is re-adding the prompt-command, because it
-    # assumes that `starship_precmd` comes _last_.
-    # Submit a bug report for this.
-    # It actually makes some sense to _want_ starship_precmd to come last,
-    # but the init command should _ensure_ that rather than behaving badly if
-    # it doesn't.
-    # So for now, the workaround is... run the init (which generates the
-    # precomd and preexec functions), then restore the previous PROMPT_COMMAND,
-    # then add `starship_precmd`.
-    SAVED_PROMPT_COMMAND="$PROMPT_COMMAND"
-    eval "$(starship init bash)"
-    PROMPT_COMMAND="$SAVED_PROMPT_COMMAND"
-    add_prompt_command starship_precmd
-else
-    # Set the prompt
-    PS1='\h|\W> '    
-    # Make it cyan
-    PS1="\[\e[0;36m\]${PS1}\[\e[m\]"
-    # If root, make that obvious
-    if [[ $(whoami) == root ]]; then
-        PS1="\[\e[0;31m\]\u@\[\e[m\]${PS1}"
-    elif ! ${id_is_known}; then
-        PS1="\[\e[0;33m\]\u@\[\e[m\]${PS1}"
-    fi
-fi
 
 # Make `less` display colors and not clear the screen
 # ....not reeeeeally sure what this does...
@@ -273,28 +159,6 @@ if [[ -r "$RIPGREP_CONFIG_PATH" ]]; then
     export RIPGREP_CONFIG_PATH
 fi
 
-# Load completion function
-complete -r
-if [[ -r /etc/bash_completion ]]; then
-     . /etc/bash_completion
-fi
-if [[ -r /usr/local/etc/profile.d/bash_completion.sh ]]; then
-    . /usr/local/etc/profile.d/bash_completion.sh
-fi
-# TODO - figure out why OS X doesn't seem to have a standard way to install
-# Bash completions w/ Homebrew
-if [[ -r "$(brew --prefix)/etc/profile.d/bash_completion.sh" ]]; then
-    . "$(brew --prefix)/etc/profile.d/bash_completion.sh"
-fi
-if [[ -r "$HOME/.completions" ]]; then
-    for completion in "$HOME/.completions"/*.bash; do
-        . "$completion"
-    done
-fi
-hash kubectl 2>/dev/null && . <(kubectl completion bash)
-hash jj 2>/dev/null && . <(COMPLETE=bash jj)
-set completion-ignore-case on
-
 # This is a Mac thing, apparently... and if Java isn't installed at all, it
 # doesn't work.
 # if [[ -x /usr/libexec/java_home ]]; then
@@ -307,4 +171,3 @@ if $WSL; then
         export BROWSER=wsl-open
     fi
 fi
-

@@ -1,0 +1,74 @@
+#!/bin/bash
+# The shebang is just to ensure that Vim knows how to highlight this file.
+
+alias cd=godir
+alias home="godir ~"
+alias back="popd >/dev/null && here_info"
+
+here_info() {
+    lsd
+    set_proj    # TODO: make switching projects more intentional?
+}
+
+godir() {
+    if [ "$1" != "" ]
+    then
+        pushd "$1" > /dev/null
+        status=$?
+        if [[ $status -ne 0 ]]; then
+            return $status
+        fi
+        here_info
+    else
+        echo "godir: no path given!" >&2
+    fi
+}
+
+# TODO `*_proj` functions should probably be in .bash.d/workspaces
+set_proj() {
+    # TODO: This could be more feature-rich, e.g. handling other VCS systems
+    # TODO: Use `projname` more widely?
+    git_dir="$(git rev-parse --show-toplevel 2>/dev/null)"
+    if [[ $? -eq 0 ]]; then
+        projname="$(basename "$git_dir")"
+    else
+        projname="$(basename "$(tildepath "$PWD")")"
+    fi
+}
+
+curr_proj() {
+    if [[ -z "$projname" ]]; then
+        set_proj
+    fi
+    echo $projname
+}
+
+up() {
+    DOWN_DIR=$PWD
+    local numdirs
+    if [[ -z $1 ]]; then
+        godir ../
+    else
+        if [[ "$1" -eq "$1" ]] 2>/dev/null; then
+            numdirs=$1
+        else
+            numdirs=${#1}
+        fi
+        pdir=''
+        for (( i=1; i<=$numdirs; i++)); do
+            pdir="../$pdir"
+        done
+        godir $pdir
+    fi
+    UP_DIR=$PWD
+}
+
+down() {
+    if [[ $UP_DIR != $PWD ]]; then
+        echo "Must be in the last directory accessed by 'up'!" >&2
+        return 1
+    fi
+    cd $DOWN_DIR
+}
+
+mkc() { mkdir "$@" ; cd "$@";}
