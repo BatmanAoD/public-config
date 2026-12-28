@@ -128,6 +128,12 @@ mkdir -p "${NVIM_PATH}"
 link_s ~/public-config/dotfiles/nvim "${NVIM_PATH}/init.vim"
 mkdir -p ~/.config
 link_s ~/public-config/dotfiles/starship.toml ~/.config/starship.toml
+mkdir -p ~/.config/mise
+mise_config=~/.config/mise/config.toml
+if [[ -e "$mise_config" && ! -h "$mise_config" ]]; then
+    mv -f "$mise_config" "${mise_config}.old"
+fi
+link_s ~/public-config/dotfiles/mise-global.toml "$mise_config"
 
 # `jj config path` autopopulates an empty file.
 if ! hash jj 2>/dev/null; then
@@ -270,27 +276,10 @@ if [[ -e "$vim_plugin_mgr" && ! -e "${NVIM_PATH}/${vim_plug}" ]]; then
 fi
 
 # Install dev tools (Debian-based only)
-# TODO: other package managers
-# TODO: `brew` for Mac?
 installusingapt=false
 if hash apt-get 2>/dev/null; then
     installusingapt=true
 fi
-
-if ${WINDOWS}; then
-    echo "To install Windows tools, run install.ps1."
-fi
-
-# TODO we should be able to unify our package-manager logic.
-# * Install commands are always (?) of the form `<pkg-mgr-install> <pkg-name>`
-# * We would need to set up a pkg-mgr-install-command function/alias/variable,
-#   then have a lookup table for known packages. Then something like:
-#       for pkg in $known_pkgs; do
-#           # TODO check syntax for assoc-array!!
-#           pkg_name="${pkg_names[$mgr][$pkg]}"
-#           if [[ -z "$pkg_name" ]]; then continue; fi
-#           $pkgmgr_install $pkg_name
-#       done
 
 havetoolchain=false
 if hash g++ 2>/dev/null; then
@@ -309,29 +298,9 @@ else
     fi
 fi
 
-havecmake=false
-if hash cmake 2>/dev/null; then
-    havecmake=true;
-else
-    if $installusingapt; then
-        echo Installing cmake using apt
-        sudo apt-get install cmake
-        if [[ $? -eq 0 ]]; then
-            havecmake=true
-        fi
-    fi
-fi
-
 if $installusingapt; then
-    echo Installing xclip and fzf using apt
-    sudo apt-get install xclip fzf
-elif ! $WINDOWS; then
-    # On windows, assume fzf will be installed with choco; otherwise, try to install from source
-    if [[ ! -d ~/.fzf ]]; then
-        echo Installing fzf
-        git clone --depth 1 https://github.com/junegunn/fzf.git ~/.fzf
-        ~/.fzf/install
-    fi
+    echo Installing xclip using apt
+    sudo apt-get install xclip
 fi
 
 # TODO: install FiraCode font: https://github.com/tonsky/FiraCode
@@ -346,82 +315,37 @@ fi
 
 # TODO: consider installing `zk` (which requires `sqlite3` as well): https://github.com/sirupsen/zk
 
-# Create installers directory
-mkdir -p ~/Installers
-
-# Install rust
-if ! hash rustc 2>/dev/null; then
-    if hash sh 2>/dev/null; then
-        if hash wget 2>/dev/null; then
-            echo Installing Rust
-            wget -P ~/Installers https://static.rust-lang.org/rustup/dist/x86_64-unknown-linux-gnu/rustup-init
-            chmod a+x ~/Installers/rustup-init
-            ~/Installers/rustup-init
-        elif hash curl 2>/dev/null; then
-            echo Installing Rust
-            curl https://sh.rustup.rs -sSf | sh
+# Tools are listed in `dotfiles/mise-global.toml`.
+if ! ${WINDOWS}; then
+    PATH="$HOME/.local/bin:$PATH"
+    if ! hash mise 2>/dev/null; then
+        if hash curl 2>/dev/null; then
+            echo Installing mise
+            curl -fsSL https://mise.run | sh
+        elif hash wget 2>/dev/null; then
+            echo Installing mise
+            wget -qO- https://mise.run | sh
         else
-            echo "Neither 'curl' nor 'wget' is installed; not installing Rust" >&2
+            echo "Neither 'curl' nor 'wget' is installed; not installing mise" >&2
         fi
+    fi
+
+    if ! hash mise 2>/dev/null; then
+        echo "Can't install tools; mise not installed!" >&2
     else
-        echo "*NIX shell not available; not installing Rust" >&2
-        # TODO: on Windows, download and run the `rustup` executable
+        cd ~
+        mise install --yes
+        echo Checking for Rust updates
+        mise exec -- rustup update
     fi
-else
-    echo Checking for Rust updates
-    rustup update
 fi
 
-# TODO: consider using cargo-binstall instead of building everything from
-# scratch. This would be *especially* helpful on systems where I don't actually
-# have any reason to install Rust itself.
-# https://github.com/cargo-bins/cargo-binstall#installation
-
-# Just in case the above didn't work
-if ! hash cargo 2>/dev/null; then
-    echo "Can't install rust tools; cargo not installed!" >&2
-else
-    rustup default stable
-    if ! hash cargo-binstall 2>/dev/null; then
-        echo Installing cargo-binstall
-        cargo install cargo-binstall
-    fi
-    if ! hash rg 2>/dev/null; then
-        echo Installing ripgrep
-        cargo binstall -y ripgrep
-    fi
-    if ! hash fastmod 2>/dev/null; then
-        echo Installing fastmod
-        cargo binstall -y fastmod
-    fi
-    if ! hash fd 2>/dev/null; then
-        echo Installing fd
-        cargo binstall -y fd-find
-    fi
-    if ! hash tokei 2>/dev/null; then
-        echo Installing tokei
-        cargo binstall -y tokei
-    fi
-    if ! hash bat 2>/dev/null; then
-        echo Installing bat
-        cargo binstall -y bat
-    fi
-    if ! hash jj 2>/dev/null; then
-        echo Installing jj
-        cargo binstall -y jj-cli
-    fi
-    # TODO install `broot`? Needs a script, `br`, to be sourced. Just symlink
-    # as `.bash.d/br`?
-    # TODO install a powerline-compatible font and starship?
-    # (Starship is just `cargo install`, but it needs libssl-dev and
-    # pkg-config, as well as a Powerline compatible font such as FiraCode.)
-    # Other tools:
-    # * https://github.com/lotabout/skim (replace fzf, or do they work together?)
-    # * https://github.com/mookid/diffr
-
-    # TODO restore default toolchain?
-
-fi
+# TODO install `broot`? Needs a script, `br`, to be sourced. Just symlink
+# as `.bash.d/br`?
+# TODO install a powerline-compatible font, such as FiraCode, for starship?
+# Other tools:
+# * https://github.com/lotabout/skim (replace fzf, or do they work together?)
+# * https://github.com/mookid/diffr
 
 # TODO: install how2? (Not sure how useful it is yet; requires nodejs and some
 # fiddling to make it work; specifically, how2 assumes nodejs executable is

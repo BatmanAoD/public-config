@@ -1,2 +1,16 @@
 [tools]
+bat = "latest"
+"cargo:fastmod" = "latest"
+cargo-binstall = "latest"
+cmake = "latest"
+fd = "latest"
+fzf = "latest"
+jj = "latest"
+ripgrep = "latest"
+rust = "stable"
+starship = "latest"
+tokei = "latest"
 usage = { version = "latest", workflow = "publish-cli.yml" }
+
+[settings]
+idiomatic_version_file_enable_tools = ["rust"]

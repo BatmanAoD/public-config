@@ -21,7 +21,11 @@ unsetopt beep nomatch
 autoload -U colors && colors
 PS1="%{$fg[yellow]%}%m:%~> %{$reset_color%}"
 
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+if [ -f ~/.fzf.zsh ]; then
+    source ~/.fzf.zsh
+elif (( $+commands[fzf] )); then
+    eval "$(fzf --zsh)"
+fi
 . "$HOME/.cargo/env"
 
 autoload -U +X bashcompinit && bashcompinit

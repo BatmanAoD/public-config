@@ -220,5 +220,5 @@ Summarized from all `TODO` and `XXX` comments in shell configuration, `install`,
 | Tools | `atuin` with `ble.sh` |
 | SSH | Is `ssh-agent` setup needed |
 | Config repos | Treat `private-config` like `public-config` |
-| `install` | Explain manual steps; skippable and configurable steps; persistent confirmation; force overwrite; dotfiles manager; other package managers and Homebrew; optional tools (`broot`, `zk`, `how2`, fonts, `starship`, `cargo-binstall`); Vim feature detection and Neovim independence; SSH key generation; Windows options; sandbox directory |
+| `install` | Explain manual steps; skippable and configurable steps; persistent confirmation; force overwrite; dotfiles manager; optional tools (`broot`, `zk`, `how2`, fonts); Vim feature detection and Neovim independence; SSH key generation; Windows options; sandbox directory |
 | `README.md` | `local` variables in functions; one file for easily changed options; reorganize `.vimrc`; sandbox `Makefile` |

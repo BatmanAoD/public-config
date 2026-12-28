@@ -1,7 +1,11 @@
 # Note: for reference, current Nu config on MacOS is here:
 # /Users/kstrand/Library/Application Support/nushell/config.nu
 
-[ -f ~/.fzf.bash ] && source ~/.fzf.bash
+if [ -f ~/.fzf.bash ]; then
+    source ~/.fzf.bash
+elif hash fzf 2>/dev/null; then
+    eval "$(fzf --bash)"
+fi
 
 # [ -f ~/ToolsBld/cargo-make/extra/shell/makers-completion.bash ] && source ~/ToolsBld/cargo-make/extra/shell/makers-completion.bash
 

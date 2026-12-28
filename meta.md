@@ -162,6 +162,7 @@ in `dotfiles/profile.ps1`, `ps-aliases.csv` (UTF-16), and `dotfiles/powershell` 
 - in the older profile, `universal_symlink <target> <link>`,
   using `New-Item -ItemType SymbolicLink`
 
+`dotfiles/profile.ps1` now only activates `mise`.
 `install.ps1` still installs the modules (`PSReadLine`, `PsFzf`, `posh-git`).
 
 ## Lazily defined functions

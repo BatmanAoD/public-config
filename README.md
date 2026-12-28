@@ -16,7 +16,9 @@ git clone https://github.com/BatmanAoD/public-config ~/public-config
 ```
 Note that the `install` script does **not** automatically replace existing `rc` scripts, so you may need to delete them (e.g. `rm -f ~/.bashrc`) first.
 
-To install tools (`stderred`, `rustc`/`cargo`, etc), use `install --tools`.
+To install tools, use `install --tools`.
+Most of them are managed by [`mise`](https://mise.jdx.dev),
+as listed in `dotfiles/mise-global.toml`.
 
 The `bashrc` file here assumes that `stderred` is installed in `/usr/lib/stderred`, which is a **shared** location (and therefore requires root permission, e.g. through `sudo`, for installation). Every time the `bashrc` file is loaded, if `stderred` is not found in the expected location, it will issue a warning that cites the URL of the `stderred` GitHub repo.
 
