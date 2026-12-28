@@ -9,11 +9,11 @@ Unless marked "tested", nothing here was run.
 1. **Try `zsh` first** (confidence: high).
    Keep `sh.d/` POSIX and source it from Bash and `zsh`.
    Sort `bash.d/` into three groups: POSIX-compatible (move to `sh.d/`), Bash-only, and per-shell (prompt, completion, history, key bindings).
-2. **Do not translate everything to `fish` or Nushell** (confidence: medium).
+2. **Turn non-shell-modifying logic into scripts with `usage` shebangs** (confidence: high).
+   Candidates with real use: `rsub`, `extract`, `absp`, and `edit` (except its WSL special cases).
+3. **Port shell-modifying functions to Nushell and Fish** (confidence: medium).
    Inherit or import the environment, and port by hand only the functions which must change the calling shell.
    According to the [inventory](shell-config-inventory.md), that is a short list: `cd`/`up`/`back`, `histin`/`histout`, and the prompt title.
-3. **Turn other logic into scripts with `usage` shebangs** (confidence: high).
-   Candidates with real use: `rsub`, `extract`, `absp`, and `edit` (except its WSL special cases).
 4. **Add [`aliae`](https://aliae.dev/docs/setup/shell) only if the alias list stays large** (confidence: medium-low).
    With the unused aliases removed, little remains to share.
 
