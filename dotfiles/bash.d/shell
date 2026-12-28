@@ -5,10 +5,6 @@
 alias histeval='history -p'
 alias heval=histeval
 
-# The ongoing quest to standardize my quitting procedure for all applications,
-# allowing me to take advantage of all this muscle memory...
-alias :q="exit"
-
 # import/export history (i.e., write history so far, re-read history file)
 histout ()
 {

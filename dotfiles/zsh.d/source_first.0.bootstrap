@@ -1,0 +1,14 @@
+#!/bin/zsh
+
+umask 002
+
+HISTFILE=~/.zsh_hist
+HISTSIZE=100000
+SAVEHIST=100000
+setopt appendhistory hist_ignore_dups hist_ignore_all_dups
+
+setopt autocd extendedglob ksh_glob glob_star_short
+setopt auto_pushd pushd_ignore_dups
+setopt notify interactive_comments ignore_eof
+setopt correct
+unsetopt beep nomatch list_ambiguous

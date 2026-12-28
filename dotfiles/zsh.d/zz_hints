@@ -1,0 +1,11 @@
+#!/bin/zsh
+
+for _plugin in zsh-autosuggestions zsh-syntax-highlighting; do
+    for _file in {${HOMEBREW_PREFIX:-/opt/homebrew}/share,/usr/share}/$_plugin/$_plugin.zsh; do
+        if [[ -r $_file ]]; then
+            . $_file
+            break
+        fi
+    done
+done
+unset _plugin _file

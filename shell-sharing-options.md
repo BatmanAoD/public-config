@@ -17,16 +17,11 @@ Unless marked "tested", nothing here was run.
 4. **Add [`aliae`](https://aliae.dev/docs/setup/shell) only if the alias list stays large** (confidence: medium-low).
    With the unused aliases removed, little remains to share.
 
-### First step for `zsh`
+### State of `zsh`
 
-```zsh
-for f in ~/.sh.d/*(N) ~/private-config/sh.d/*(N); do
-    emulate sh -c '. "$f"'
-done
-```
-
-The loop itself is untested.
-Sourcing `sh.d/env` through `emulate sh -c` was tested: `PATH` and `EDITOR` are set.
+`dotfiles/zshrc` loads `sh.d/` and `zsh.d/`.
+It sources the files in `sh.d/` with `emulate sh -c`.
+The [inventory](shell-config-inventory.md) describes the split.
 
 ## Options
 
@@ -63,37 +58,3 @@ support all four shells, each with its own init line.
 [`usage`](https://usage.jdx.dev/cli/completions) generates completions for all four,
 but `completion-init` is documented only for Bash, `zsh`, and `fish`;
 Nushell needs one generated file per script.
-
-## Previous Nushell experience
-
-Sources: comments in `dotfiles/profile` (including old revisions),
-`startup_notes/shell_stuff.md`, and `BatmanAoD`'s activity in the Nushell issue trackers.
-"Closed" reflects the tracker on 2026-12-27; no behavior was re-tested.
-`nu` is not installed on this machine, although `wezterm.lua` and the iTerm2 settings still refer to it,
-and no `config.nu` exists at the path noted in `bash.d/third-party`.
-
-### Blockers recorded in this repository
-
-| Issue | Recorded | Status |
-|---|---|---|
-| [No background tasks](https://github.com/nushell/nushell/issues/247) (workarounds: [`pueue` module](https://github.com/nushell/nu_scripts/blob/main/modules/background_task/README.md), [`job-security`](https://github.com/yshui/job-security)) | 2022, 2023 | Closed 2025-02; [further job control](https://github.com/nushell/nushell/issues/15193) was tracked separately |
-| [Unwanted `...` expansion](https://github.com/nushell/nushell/issues/5196) (e.g. `go test ./...`) | 2022 | Closed 2023-07; BatmanAoD confirmed the fix, calling the problem "one of the blockers" |
-| How to reuse the `sh` environment files | 2023 | Open TODO; see the options above |
-
-The note "nushell has a variety of blockers for me" (2022) was replaced by "Nu issues" in 2023,
-which lists only background tasks and awkward variable interpolation (`$"($env.HOME)/foobar"`).
-
-### Friction reported upstream
-
-| Topic | Issues | Status |
-|---|---|---|
-| Quoting, `~`, and globs behave inconsistently | [#4631](https://github.com/nushell/nushell/issues/4631), [#4205](https://github.com/nushell/nushell/issues/4205), [#9723](https://github.com/nushell/nushell/issues/9723), [#8170](https://github.com/nushell/nushell/issues/8170), [#10702](https://github.com/nushell/nushell/issues/10702) | All closed. In #9723 (2023-10), BatmanAoD still found `~` handling inconsistent |
-| No `pushd` (relevant to `godir` and `back`) | [#4269](https://github.com/nushell/nushell/issues/4269) | Closed 2022-01. [`std/dirs`](https://www.nushell.sh/book/directory_stack.html) provides a stack (`dirs add`, `dirs drop`), but plain `cd` does not push onto it |
-| Bypassing and expanding aliases | [#4100](https://github.com/nushell/nushell/issues/4100), [#5552](https://github.com/nushell/nushell/issues/5552) | Closed; fish-style abbreviations landed in [#18197](https://github.com/nushell/nushell/pull/18197) |
-| External completions not available by default | [#5418](https://github.com/nushell/nushell/issues/5418) | Solved with `nu_scripts` completions |
-| Confusing `use` versus `source` errors (Starship setup, for example) | [#5275](https://github.com/nushell/nushell/issues/5275) | Closed; BatmanAoD still found the message confusing in 2023-09 |
-| Vi-mode keybindings undocumented | [reedline#382](https://github.com/nushell/reedline/issues/382) | Closed 2026-09 |
-| Windows and WSL problems | [#5043](https://github.com/nushell/nushell/issues/5043), [#4914](https://github.com/nushell/nushell/issues/4914), [#5109](https://github.com/nushell/nushell/issues/5109) | Closed 2022 |
-
-All blocker issues recorded in this repository are closed.
-None of these sources records what caused the last return to Bash.

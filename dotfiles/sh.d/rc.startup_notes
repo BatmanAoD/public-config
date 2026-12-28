@@ -4,14 +4,14 @@
 if [[ -n $CONFIG_DIR ]]; then
     notes_dir="$CONFIG_DIR/startup_notes"
     print_notes () {
-        # Use a subshell to ensure that `shopt` and `unalias` do not affect
-        # current settings.
+        # Use a subshell to ensure that `unalias` does not affect current
+        # settings.
         (
-            shopt -s nullglob
             say yellow bold "*********************************************************"
             say yellow bold "NOTES:"
             # TODO platform- or env-specific notes?
             for f in "$notes_dir"/*; do
+                [[ -e $f ]] || continue
                 # Ideally we should just use `bat`'s decorators, because
                 # they're fairly nice, except when they're difficult to read.
                 # Le sigh

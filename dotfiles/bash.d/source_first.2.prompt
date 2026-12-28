@@ -32,17 +32,5 @@ else
     fi
 fi
 
-set_title() {
-    local newtitle=$1 git_dir
-    if [[ -z $newtitle ]]; then
-        if git_dir="$(git rev-parse --show-toplevel 2>/dev/null)"; then
-            newtitle="$(basename "$git_dir")"
-        else
-            newtitle="$(basename "$(tildepath "$PWD" 2>/dev/null)")"
-        fi
-    fi
-    echo -en "\e]0;${newtitle}\007"
-}
-
 # Ensure the title is always the cwd (some commands, such as `claude`, can leave it blank)
 add_prompt_command set_title

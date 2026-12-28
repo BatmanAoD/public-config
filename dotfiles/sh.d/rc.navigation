@@ -14,11 +14,7 @@ here_info() {
 godir() {
     if [ "$1" != "" ]
     then
-        pushd "$1" > /dev/null
-        status=$?
-        if [[ $status -ne 0 ]]; then
-            return $status
-        fi
+        pushd "$1" > /dev/null || return
         here_info
     else
         echo "godir: no path given!" >&2

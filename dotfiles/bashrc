@@ -31,26 +31,28 @@ shopt -s extglob
 # inspired by: https://www.turnkeylinux.org/blog/generic-shell-hooks
 load_scripts()
 {
-    dir="$1"
-    # Note: glob expansion is guaranteed to be alphabetical
-    # (https://serverfault.com/a/122743)
-    # So use that to determine the `source_first` order.
-    shopt -s nullglob
-    for bashfile in "${dir}"/source_first.* "${dir}"/!(source_first.*); do
+    for bashfile in "$@"; do
 
         echo "Sourcing '$bashfile'"
         . "$bashfile"
     done
-    shopt -u nullglob
 }
 
 # DO NOT 'readlink' here--that will point to 'bashrc' in public-config!
 BASHRC_PATH="${BASH_SOURCE[0]}"
 cfg_HOME="$(dirname "${BASHRC_PATH}")"
-load_scripts "${cfg_HOME}/.sh.d"
-load_scripts "${cfg_HOME}/.bash.d"
-load_scripts ~/private-config/sh.d
-load_scripts ~/private-config/bash.d
+# Note: glob expansion is guaranteed to be alphabetical
+# (https://serverfault.com/a/122743)
+# So use that to determine the `source_first` order.
+shopt -s nullglob
+load_scripts "${cfg_HOME}"/.sh.d/!(rc.*)
+load_scripts "${cfg_HOME}"/.sh.d/rc.0.*
+load_scripts "${cfg_HOME}"/.bash.d/source_first.*
+load_scripts "${cfg_HOME}"/.sh.d/rc.!(0.*)
+load_scripts "${cfg_HOME}"/.bash.d/!(source_first.*)
+load_scripts ~/private-config/sh.d/source_first.* ~/private-config/sh.d/!(source_first.*)
+load_scripts ~/private-config/bash.d/source_first.* ~/private-config/bash.d/!(source_first.*)
+shopt -u nullglob
 
 # This is here, rather than in .bash_aliases, due to how it determines the
 # bashrc path.

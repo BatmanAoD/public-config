@@ -22,7 +22,7 @@ say() {
     fi
     if [[ $1 == "-h" || $1 == "--help" ]]; then
         echo "Options are:"
-        for i in "${!tput_sanity_map[@]}"; do
+        for i in black red green yellow blue magenta cyan white bold dim uline; do
             echo "$(tput ${tput_sanity_map[$i]})$i$(tput sgr0)"
         done
         return

@@ -16,6 +16,10 @@ usage = { version = "latest", workflow = "publish-cli.yml" }
 
 [bootstrap.packages]
 "brew-cask:font-fira-code" = { os = ["linux", "macos"] }
+"brew:zsh-autosuggestions" = { os = ["macos"] }
+"brew:zsh-syntax-highlighting" = { os = ["macos"] }
+"apt:zsh-autosuggestions" = "latest"
+"apt:zsh-syntax-highlighting" = "latest"
 
 [settings]
 idiomatic_version_file_enable_tools = ["rust"]
@@ -38,6 +42,8 @@ dotfiles.windows_symlinks = true
 "~/.vimrc" = "~/public-config/dotfiles/vimrc"
 "~/.vimrcpluglist" = "~/public-config/dotfiles/vimrcpluglist"
 "~/.wezterm.lua" = "~/public-config/dotfiles/wezterm.lua"
+"~/.zprofile" = "~/public-config/dotfiles/zprofile"
+"~/.zsh.d" = "~/public-config/dotfiles/zsh.d"
 "~/.zshrc" = "~/public-config/dotfiles/zshrc"
 "~/AppData/Local/nvim/init.vim" = { source = "~/public-config/dotfiles/config/nvim/init.vim", variants = [{ os = "windows" }] }
 "~/AppData/Roaming/jj/config.toml" = { source = "~/public-config/dotfiles/config/jj/config.toml", variants = [{ os = "windows" }] }

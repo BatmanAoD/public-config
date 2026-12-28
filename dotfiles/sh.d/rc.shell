@@ -1,0 +1,6 @@
+#!/bin/bash
+# The shebang is just to ensure that Vim knows how to highlight this file.
+
+# The ongoing quest to standardize my quitting procedure for all applications,
+# allowing me to take advantage of all this muscle memory...
+alias :q="exit"

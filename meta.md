@@ -228,3 +228,16 @@ The following behavior was not carried over:
   (Neovim finds it in `~/.vim` through `runtimepath`)
 - `win_symlink` in `dotfiles/bash.d/source_first.0.bootstrap`,
   which created links on Windows with `mklink`
+
+## YouCompleteMe and `coc`
+
+Last present in commit `f414d78b`,
+in `dotfiles/vimrc`, `dotfiles/vimrcpluglist`, and `dotfiles/ycm_extra_conf.py`.
+These plugins provided completion and LSP support in Vim 8.
+The configuration was old and broken when it was removed,
+after the move to Neovim.
+
+## `mero` and `mo`
+
+Last present in commit `3bcf1c53`, in `dotfiles/bash.d/source_first.4.files`:
+aliases for `$PAGER`, covering typos of `more`.

@@ -1,0 +1,8 @@
+#!/bin/zsh
+
+for _script in ~/.sh.d/*(N-.) ~/private-config/sh.d/*(N-.); do
+    [[ ${_script:t} == rc.* ]] && continue
+    emulate sh -c '. "$_script"'
+done
+unset _script
+

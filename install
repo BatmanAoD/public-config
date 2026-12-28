@@ -17,7 +17,7 @@ fi
 
 set +e
 set +u
-. ~/public-config/dotfiles/bash.d/source_first.0.bootstrap
+. ~/public-config/dotfiles/sh.d/rc.0.host
 set -e
 set -u
 

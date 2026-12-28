@@ -1,0 +1,18 @@
+#!/bin/zsh
+
+# import/export history (i.e., write history so far, re-read history file)
+histout ()
+{
+    if [[ -n $1 ]]; then
+        ( fc -AI "$1" )
+    else
+        fc -AI
+    fi
+}
+
+histin ()
+{
+    # First, save current history in the primary history file.
+    histout
+    fc -R "${1:-$HISTFILE}"
+}

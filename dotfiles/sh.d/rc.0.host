@@ -2,7 +2,7 @@
 # The shebang is just to ensure that Vim knows how to highlight this file.
 
 # Functions and other setup used by other public-config scripts, *including*
-# `install`, *and* sourced by `.bashrc`.
+# `install`, *and* sourced by `.bashrc` and `.zshrc`.
 
 OS_NAME="$(uname -s)"
 LINUX_ANY=false
@@ -43,7 +43,7 @@ for usrname in $known_ids; do
         primary_local_account=$usrname
         primary_HOME=${HOME}
         break
-    elif [[ -d $(eval echo ~${usrname} ) ]]; then
+    elif [[ -d $( { eval echo ~${usrname}; } 2>/dev/null ) ]]; then
         primary_local_account=$usrname
         primary_HOME="$(eval echo ~${usrname})";
     fi
@@ -58,7 +58,7 @@ if grep -qE "([Mm]icrosoft|WSL)" /proc/version &>/dev/null; then
 elif [[ -d "$WINDIR" ]]; then
     WINDOWS=true
     # Cygwin-specific oddities
-    if grep -q Cygwin <(uname -o); then
+    if [[ -n $BASH_VERSION ]] && grep -q Cygwin <(uname -o); then
         CYGWIN=true
         # Don't get fooled by the carriage-return character.
         export SHELLOPTS
@@ -82,4 +82,3 @@ toolsbld_path="${primary_HOME}/ToolsBld"
 if ! $MAC_OSX; then
     stderred_path="${toolsbld_path}/stderred"
 fi
-

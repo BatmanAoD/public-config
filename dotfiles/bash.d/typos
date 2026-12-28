@@ -1,0 +1,9 @@
+#!/bin/bash
+# The shebang is just to ensure that Vim knows how to highlight this file.
+
+alias chomd=chmod
+alias moer="$PAGER"
+alias mroe="$PAGER"
+alias mreo="$PAGER"
+alias meor="$PAGER"
+alias mor="$PAGER"

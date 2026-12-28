@@ -42,11 +42,16 @@ Everything else was typed at most twice, mostly never.
 
 | Chunk | Summary | Uses |
 |---|---|---|
-| `bashrc` | Skips non-interactive shells and `SKIP_CUSTOM_CFG=true`; `umask 002`; sources `~/.sh.d`, `~/.bash.d`, then the `private-config` equivalents; prints a banner and the account name | n/a |
-| `load_scripts` (`bashrc`) | Sources `source_first.*` in order, then all other files | indirect |
-| `reload` (`bashrc`) | Drops all aliases and re-sources `.bashrc` | not counted |
-| `profile` | Sources `sh.d`; sources `.bashrc` under Bash; OrbStack and Cargo setup | n/a |
-| `zshrc` | Mostly generated `compinit` setup, history, yellow prompt, `fzf`, Cargo, `nomad` completion, magic-space. Does **not** read `sh.d` | n/a |
+| `bashrc` | Skips non-interactive shells and `SKIP_CUSTOM_CFG=true`; `umask 002`; loads `~/.sh.d` and `~/.bash.d`, then the `private-config` equivalents; prints a banner and the account name | n/a |
+| Load order | `sh.d/env`, `sh.d/rc.0.*`, the shell's `source_first.*`, the other `sh.d/rc.*`, the shell's other files | indirect |
+| `reload` | Drops all aliases and re-sources `.bashrc` or `.zshrc` | not counted |
+| `profile` | Sources `sh.d` except `rc.*`; sources `.bashrc` under Bash; OrbStack and Cargo setup | n/a |
+| `zshrc` | Loads `~/.sh.d` and `~/.zsh.d`, then `private-config/sh.d` and `private-config/zsh.d`; shared files run under `emulate sh` | n/a |
+| `zprofile` | Sources `sh.d` except `rc.*` for `zsh` login shells | n/a |
+
+`sh.d/env` is POSIX.
+The `sh.d/rc.*` files are shared by Bash and `zsh`,
+and are not loaded by `sh`.
 
 ## Environment (`sh.d/env`)
 
@@ -59,7 +64,7 @@ Everything else was typed at most twice, mostly never.
 | Editor detection | Sets `NEWWINDOW_EDIT_CMD`, `VISUAL`, `EDITOR`, `PEDITOR`, `EDOVER`; no GUI editor over SSH | n/a |
 | Tool setup | `MANPATH`, `GOPATH`, Homebrew `shellenv`, Cargo, `nvm` | n/a |
 
-## Platform bootstrap (`bash.d/source_first.0.bootstrap`, also used by `install`)
+## Platform bootstrap (`sh.d/rc.0.host`, also used by `install`)
 
 | Chunk | Summary | Uses |
 |---|---|---|
@@ -74,7 +79,7 @@ Everything else was typed at most twice, mostly never.
 |---|---|---|
 | `mise activate` | Puts `mise` tools on `PATH` and applies `mise.toml` environments per directory | n/a |
 
-## Shell behavior (`bash.d/source_first.1.shell`)
+## Shell behavior (`sh.d/rc.1.settings`, `bash.d/source_first.1.shell`)
 
 | Chunk | Summary | Uses |
 |---|---|---|
@@ -91,7 +96,7 @@ Everything else was typed at most twice, mostly never.
 |---|---|---|
 | `add_prompt_command` | Appends to `PROMPT_COMMAND` without duplicates | indirect |
 | Prompt | `starship` if present, else a colored `host\|dir>` | every prompt |
-| `set_title` | Sets the terminal title to the Git repository name, else the directory name | every prompt |
+| `set_title` (`sh.d/rc.title`) | Sets the terminal title to the Git repository name, else the directory name | every prompt |
 
 ## Completion
 
@@ -100,9 +105,9 @@ Everything else was typed at most twice, mostly never.
 | `source_first.3.completion` | `bash-completion`, `~/.completions`, `kubectl`, `jj` | n/a |
 | `usage` | `usage` completion init; installs specs from `custom_completion_specs/` (`evans`, `jj-vine`) | n/a |
 
-## Files and paths (`bash.d/source_first.4.files`)
+## Files and paths (`sh.d/rc.2.files`)
 
-Sourced early, because Bash expands aliases when a function is defined.
+Sourced early, because aliases are expanded when a function is defined.
 
 | Name | Summary | Uses |
 |---|---|---|
@@ -120,14 +125,12 @@ Sourced early, because Bash expands aliases when a function is defined.
 | `extract` | Unpacks an archive based on its extension | 19 |
 | `lsplain` | Bare file names | 8 |
 | `p`, `more` | `$PAGER` | 2, 2 |
-| `moer`, `mroe`, `mreo`, `meor`, `mero`, `mor`, `mo` | Typo aliases for `more` | 0 |
-| `chomd` | Typo alias for `chmod` | 0 |
 | `mdcat` | Plain `bat` for Markdown | 0 (used by startup notes) |
 | `follow` | Clear, then `tail -F` from the start | 0 |
 | `addpath` | Alias for `ensure_on_path_if_exists` | 0 |
 | `tildepath` | Replaces a home directory prefix with `~user` | indirect |
 
-## Navigation (`bash.d/navigation`)
+## Navigation (`sh.d/rc.navigation`)
 
 | Name | Summary | Uses |
 |---|---|---|
@@ -139,29 +142,38 @@ Sourced early, because Bash expands aliases when a function is defined.
 | `mkc` | `mkdir` and `cd` | 0 |
 | `here_info` | Listing, used by `godir` and `back` | indirect (`here_info`: 1) |
 
-## Editor (`bash.d/editor`)
+## Editor (`sh.d/rc.editor`)
 
 | Name | Summary | Uses |
 |---|---|---|
 | `edit` | Open files in the preferred editor (`neovide`, `nvim-qt`, `gvim`, `code`, `vim`, `vi`) | 5033 |
 | `edvar` | Edit a variable's value in the editor | 1 |
 
-## Search and replace (`bash.d/search`)
+## Search and replace (`sh.d/rc.search`)
 
 | Name | Summary | Uses |
 |---|---|---|
 | `rsub`, `gr`, `global_repl` | Search and replace in many files (`fastmod`); `-i` confirms each match | 110, 0, 0 |
 | `findconflicts` | Find leftover conflict markers | 0 |
 
-## Shell and history helpers (`bash.d/shell`)
+## Shell and history helpers (`sh.d/rc.shell`, `bash.d/shell`, `zsh.d/history`)
 
 | Name | Summary | Uses |
 |---|---|---|
 | `histin`, `histout` | Read or write history, optionally with another file | 78, 29 |
 | `:q` | `exit` | 31 |
-| `histeval`, `heval` | Expand `!` history references | 0 |
+| `histeval`, `heval` | Expand `!` history references (Bash only) | 0 |
 
-## Output (`bash.d/output`)
+## Typo aliases (`bash.d/typos`)
+
+Bash only; `zsh` has spelling correction instead.
+
+| Name | Summary | Uses |
+|---|---|---|
+| `moer`, `mroe`, `mreo`, `meor`, `mor` | Typo aliases for `more` | 0 |
+| `chomd` | Typo alias for `chmod` | 0 |
+
+## Output (`sh.d/rc.output`)
 
 | Name | Summary | Uses |
 |---|---|---|
@@ -175,8 +187,20 @@ Sourced early, because Bash expands aliases when a function is defined.
 | `git`: `gocfg`, `pullcfg`, `pushcfg` | Manage this repository | 0 |
 | `git`: `dogegit` | `wow`, `such`, `very`, etc. as Git aliases | 0 |
 | `homebrew` | Linuxbrew `shellenv` | n/a |
-| `third-party` | `fzf`, AWS completion, `eza`, `sccache` | n/a |
+| `third-party` | `fzf`; AWS and `nvm` completion in Bash | n/a |
+| `rc.tools` | `eza`, `sccache` | n/a |
 | `startup_notes`: `print_notes`, `mknote`, `delnote` | Print `startup_notes/` in each new shell; add or remove notes | 0 (printing is indirect) |
+
+## `zsh` only (`zsh.d`)
+
+| Chunk | Summary |
+|---|---|
+| `source_first.0.bootstrap` | `umask`, history, shell options, spelling correction |
+| `source_first.1.keys` | vi mode and the key bindings from `inputrc` |
+| `source_first.1.mise`, `source_first.2.prompt` | `mise activate`; `starship`, else a colored prompt; `set_title` hook |
+| `source_first.3.completion` | `compinit`, `bashcompinit`, and tool completions |
+| `help`, `third-party` | `run-help`; `fzf` |
+| `zz_hints` | `zsh-autosuggestions` and `zsh-syntax-highlighting`, sourced last |
 
 ## Other files
 

@@ -24,7 +24,6 @@ alias ll="ls -lA"
 alias cp="cp -i"
 alias mv="mv -i"
 alias mkdir="mkdir -p"
-alias chomd=chmod
 
 alias follow="clear && tail -F -n +0"
 
@@ -60,13 +59,6 @@ alias absp=abspath
 alias find='find -H'
 
 alias more="$PAGER"
-alias moer="$PAGER"
-alias mroe="$PAGER"
-alias mreo="$PAGER"
-alias meor="$PAGER"
-alias mero="$PAGER"
-alias mor="$PAGER"
-alias mo="$PAGER"
 alias less="$PAGER"
 alias p="$PAGER"
 

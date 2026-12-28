@@ -11,22 +11,16 @@
 # generic setup for any shell
 if [ -d "$HOME/public-config/dotfiles/sh.d" ]; then
     for s in "$HOME/public-config/dotfiles/sh.d/"*; do
+        case ${s##*/} in rc.*) continue ;; esac
         . "$s"
     done
 fi
 if [ -d "$HOME/private-config/sh.d" ]; then
     for s in "$HOME/private-config/sh.d/"*; do
+        case ${s##*/} in rc.*) continue ;; esac
         . "$s"
     done
 fi
-
-# Nu issues:
-# - No support at all for background tasks: https://github.com/nushell/nushell/issues/247 
-#   ... except via a module using `pueue`: https://github.com/nushell/nu_scripts/blob/main/modules/background_task/README.md
-#   ... on Linux, there's this: https://github.com/yshui/job-security
-# - variable-interpolation is *bizarrely* complicated. A simple `$HOME/foobar`
-#   is... not easy. The simplest approach I've found is `$"($env.HOME)/foobar"`,
-#   which... WAT??
 
 # This enables using nushell as the default shell WITHOUT `chsh` by just running it here.
 # This is *only* for interactive sessions.

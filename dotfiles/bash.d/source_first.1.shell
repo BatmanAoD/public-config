@@ -1,63 +1,6 @@
 #!/bin/bash
 # The shebang is just to ensure that Vim knows how to highlight this file.
 
-if [[ -n "$primary_HOME" ]]; then
-    # Check that I have the rest of my "public-config" stuff.
-    CONFIG_DIR="${primary_HOME}/public-config"
-    # `private-config` is managed manually, so it is not checked.
-    alias cfgd_git="git --git-dir $CONFIG_DIR/.git"
-    if [[ ! -d $CONFIG_DIR ]]; then
-        echo "WARNING: public config directory not found!" >&2
-        CONFIG_DIR=
-        unalias cfgd_git
-    elif grep -v -q -i 'batmanaod' \
-    <(cfgd_git config --get remote.origin.url \
-    2>/dev/null); then
-        echo "WARNING: this bash config designed for use in conjunction" >&2
-        echo "with the other config files in the BatmanAoD/public-config" >&2
-        echo "git repository." >&2
-        unalias cfgd_git
-    else
-        git_remote_head="$(timeout 1s git --git-dir "$CONFIG_DIR/.git" \
-            ls-remote origin refs/heads/master 2>/dev/null)"
-        if [[ -n "$git_remote_head" ]]; then
-            if [[ "$(cfgd_git rev-parse HEAD \
-                    2>/dev/null)" != \
-                "$(echo ${git_remote_head} | awk '{print $1}')" ]]; then
-                echo "WARNING: local public config repo is not in sync with github!!" >&2
-            fi
-        fi
-    fi
-    ensure_on_path_if_exists "${primary_HOME}/bin"
-fi
-
-# If '${primary_HOME}/Public' is empty, delete it. I NEVER use it, and it's mostly just
-# annoying.
-if [[ -n "${primary_HOME}" && -n "$CONFIG_DIR" && -d "${primary_HOME}/Public" && -z $(ls -A "${primary_HOME}/Public") ]]; then
-    rmdir "${primary_HOME}/Public"
-fi
-
-# LINUX_NATIVE is set in the `bootstrap` script
-if $LINUX_NATIVE; then
-    echo "use xkb to set up caps:swapescape on any given compositor; see xkbcommon.org"
-fi
-
-if $LINUX_ANY; then
-    sharedobj_ext=so
-elif $MAC_OSX; then
-    sharedobj_ext=dylib
-elif $WINDOWS; then
-    sharedobj_ext=dll
-else
-    echo "WARNING: Don't know shared-object extension for current platform!" >&2
-    # Not sure what the default should be. This seems sensible.
-    sharedobj_ext=so
-fi
-
-if $id_is_known; then
-    mkdir -p "${toolsbld_path}"
-fi
-
 # Set information about the history files
 export histchars='!^'  # Get comments saved in history
 export HISTSIZE=65536
@@ -73,26 +16,6 @@ shopt -s extglob
 shopt -s globstar
 shopt -s autocd
 
-export PAGER="less"
-export LESS="FRXQ"
-
-# Force man pages to be 80 columns wide.
-export MANWIDTH=80
-
-# I'd expect there to be a way to do this in my gitconfig, but...maybe not?
-export GIT_ASKPASS=
-
-# create a personal-use tmp dir
-# Do NOT export! Programs should use the standard `/tmp`!
-TMP="${primary_HOME}/tmp"
-if $id_is_known; then
-    mkdir -p "${primary_HOME}/tmp"
-fi
-
-if [[ ! -d "$TMP" ]]; then
-    TMP=/tmp
-fi
-
 # Set up options
 # set -u                # attempting to expand unset variables is an error
 set -o monitor          # enable job control
@@ -104,31 +27,3 @@ shopt -s checkwinsize    # Reset LINES and COLUMNS after each command
 bind "set completion-ignore-case on"
 bind "set show-all-if-ambiguous on"
 bind Space:magic-space # ...for some reason this can't come earlier...?
-
-# Make `less` display colors and not clear the screen
-# ....not reeeeeally sure what this does...
-# export LESS="-XR"
-
-# Figure out the correct RipGrep config file.
-# If the parent env has already set a config file path, use that.
-if [[ -z "$RIPGREP_CONFIG_PATH" ]]; then
-    RIPGREP_CONFIG_PATH="$HOME/.ripgreprc"
-    if $WINDOWS; then
-        # TODO consider setting this varialbe in Windows environment
-        # settings so that it works in cmd.exe.
-        RIPGREP_CONFIG_PATH_win="${RIPGREP_CONFIG_PATH}_win"
-        if [[ -r "$RIPGREP_CONFIG_PATH_win" ]]; then
-            RIPGREP_CONFIG_PATH="$RIPGREP_CONFIG_PATH_win"
-        fi
-    fi
-fi
-if [[ -r "$RIPGREP_CONFIG_PATH" ]]; then
-    export RIPGREP_CONFIG_PATH
-fi
-
-# This is a Mac thing, apparently... and if Java isn't installed at all, it
-# doesn't work.
-# if [[ -x /usr/libexec/java_home ]]; then
-#     export JAVA_HOME="$(/usr/libexec/java_home)"
-# fi
-

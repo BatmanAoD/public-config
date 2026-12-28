@@ -3,6 +3,7 @@ local wezterm = require 'wezterm'
 config = wezterm.config_builder()
 
 config.default_cwd = wezterm.home_dir
+config.default_prog = { '/bin/zsh', '-l' }
 config.audible_bell = "Disabled"
 config.visual_bell = {
     fade_in_duration_ms = 0,

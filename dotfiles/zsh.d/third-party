@@ -1,0 +1,7 @@
+#!/bin/zsh
+
+if [ -f ~/.fzf.zsh ]; then
+    source ~/.fzf.zsh
+elif (( $+commands[fzf] )); then
+    eval "$(fzf --zsh)"
+fi

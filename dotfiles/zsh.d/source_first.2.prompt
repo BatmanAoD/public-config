@@ -1,0 +1,18 @@
+#!/bin/zsh
+
+autoload -Uz add-zsh-hook
+
+if (( $+commands[starship] )); then
+    # A second init makes the vi-mode widget wrapper call itself.
+    (( $+functions[prompt_starship_precmd] )) || eval "$(starship init zsh)"
+else
+    PS1='%F{cyan}%m|%1~> %f'
+    if [[ $(whoami) == root ]]; then
+        PS1="%F{red}%n@%f${PS1}"
+    elif ! ${id_is_known}; then
+        PS1="%F{yellow}%n@%f${PS1}"
+    fi
+fi
+
+# Ensure the title is always the cwd (some commands, such as `claude`, can leave it blank)
+add-zsh-hook precmd set_title

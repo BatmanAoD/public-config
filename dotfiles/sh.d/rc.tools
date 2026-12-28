@@ -1,0 +1,10 @@
+#!/bin/bash
+# The shebang is just to ensure that Vim knows how to highlight this file.
+
+if hash eza 2>/dev/null; then
+    alias ls=eza
+fi
+
+if hash sccache 2>/dev/null; then
+    export RUSTC_WRAPPER=sccache
+fi

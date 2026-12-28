@@ -15,11 +15,3 @@ hash aws_completer && complete -C "$(which aws_completer)" aws
 
 # TODO: try `atuin` again; there were some oddities while using it in Bash.
 # eval "$(atuin init bash)"
-
-if hash eza 2>/dev/null; then
-    alias ls=eza
-fi
-
-if hash sccache 2>/dev/null; then
-    export RUSTC_WRAPPER=sccache
-fi

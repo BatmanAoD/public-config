@@ -1,0 +1,14 @@
+#!/bin/zsh
+
+bindkey -v
+bindkey ' ' magic-space
+bindkey -M viins '^?' backward-delete-char
+bindkey -M viins '^H' backward-delete-char
+bindkey -M vicmd o accept-line-and-down-history
+bindkey -M vicmd '^O' accept-line-and-down-history
+bindkey -M vicmd '\e\e' complete-word
+bindkey -M vicmd -s ':q' 'ddi:q'
+
+reload-bindings() { source ~/.zsh.d/source_first.1.keys }
+zle -N reload-bindings
+bindkey -M vicmd '\\r' reload-bindings
