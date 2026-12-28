@@ -42,11 +42,11 @@ Everything else was typed at most twice, mostly never.
 
 | Chunk | Summary | Uses |
 |---|---|---|
-| `bashrc` | Skips non-interactive shells and `SKIP_CUSTOM_CFG=true`; `umask 002`; loads `~/.sh.d` and `~/.bash.d`, then the `private-config` equivalents; prints a banner and the account name | n/a |
+| `bashrc` | Skips non-interactive shells and `SKIP_CUSTOM_CFG=true`; `umask 002`; loads `~/.sh.d` and `~/.bash.d`, then the `private-config` equivalents; prints entry and exit markers | n/a |
 | Load order | `sh.d/env`, `sh.d/rc.0.*`, the shell's `source_first.*`, the other `sh.d/rc.*`, the shell's other files | indirect |
-| `reload` | Drops all aliases and re-sources `.bashrc` or `.zshrc` | not counted |
+| `reload` (`sh.d/rc.shell`) | Drops all aliases and re-sources `.bashrc` or `.zshrc` | not counted |
 | `profile` | Sources `sh.d` except `rc.*`; sources `.bashrc` under Bash; OrbStack and Cargo setup | n/a |
-| `zshrc` | Loads `~/.sh.d` and `~/.zsh.d`, then `private-config/sh.d` and `private-config/zsh.d`; shared files run under `emulate sh` | n/a |
+| `zshrc` | Like `bashrc`, with `~/.zsh.d` and `private-config/zsh.d`; shared files run under `emulate sh` | n/a |
 | `zprofile` | Sources `sh.d` except `rc.*` for `zsh` login shells | n/a |
 
 `sh.d/env` is POSIX.
@@ -188,7 +188,7 @@ Bash only; `zsh` has spelling correction instead.
 | `homebrew` | Linuxbrew `shellenv` | n/a |
 | `third-party` | `fzf`; AWS and `nvm` completion in Bash | n/a |
 | `rc.tools` | `eza`, `sccache` | n/a |
-| `startup_notes`: `print_notes`, `mknote`, `delnote` | Print `startup_notes/` in each new shell; add or remove notes | 0 (printing is indirect) |
+| `startup_notes`: `print_notes`, `mknote`, `delnote` | Print `startup_notes/` in each new shell and the account name on each load; add or remove notes | 0 (printing is indirect) |
 
 ## `zsh` only (`zsh.d`)
 

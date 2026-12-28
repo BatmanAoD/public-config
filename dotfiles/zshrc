@@ -4,11 +4,16 @@ if [[ -n "$SKIP_CUSTOM_CFG" ]] && $SKIP_CUSTOM_CFG; then
     return
 fi
 
+echo -e "$(tput setaf 2)-> zshrc$(tput sgr0)"
+
 # `ksh_glob` changes the meaning of `*(...)` below.
 unsetopt ksh_glob
 
-_shared=(~/.sh.d/*(N-.))
-_specific=(~/.zsh.d/*(N-.))
+RC_PATH="${(%):-%x}"
+cfg_HOME="${RC_PATH:h}"
+
+_shared=($cfg_HOME/.sh.d/*(N-.))
+_specific=($cfg_HOME/.zsh.d/*(N-.))
 for _rcfile in \
     ${_shared:#*/rc.*} \
     ${(M)_shared:#*/rc.0.*} \
@@ -27,4 +32,4 @@ do
 done
 unset _shared _specific _rcfile
 
-alias reload='unalias -a; source ~/.zshrc'
+say green "<- zshrc"

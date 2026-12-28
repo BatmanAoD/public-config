@@ -4,3 +4,7 @@
 # The ongoing quest to standardize my quitting procedure for all applications,
 # allowing me to take advantage of all this muscle memory...
 alias :q="exit"
+
+# TODO in Windows, can we also reload system environment variables? (`cmd`
+# offers `refreshenv`, apparently, but we can't call that in Bash.)
+alias reload="unalias -a; source \"${RC_PATH}\""

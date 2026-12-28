@@ -1,11 +1,4 @@
 #!/usr/bin/bash
-################################################################################
-# File:             .bashrc
-# Description:      Bash shell environment file; should be target of symlink
-#                       ~/.bashrc
-################################################################################
-
-# TODO: figure out a way to add auto-updating version info (using git?)
 
 # If not in an interactive shell, we don't want any custom config stuff.
 if echo "$-" | grep -v i > /dev/null; then
@@ -22,53 +15,32 @@ fi
 umask 002
 
 # Print a message
-# TODO include version info?
 echo -e "$(tput setaf 2)-> bashrc$(tput sgr0)"
 
 # Needed to find additional rcfiles
-shopt -s extglob
-
-# inspired by: https://www.turnkeylinux.org/blog/generic-shell-hooks
-load_scripts()
-{
-    for bashfile in "$@"; do
-
-        echo "Sourcing '$bashfile'"
-        . "$bashfile"
-    done
-}
+shopt -s extglob nullglob
 
 # DO NOT 'readlink' here--that will point to 'bashrc' in public-config!
-BASHRC_PATH="${BASH_SOURCE[0]}"
-cfg_HOME="$(dirname "${BASHRC_PATH}")"
+RC_PATH="${BASH_SOURCE[0]}"
+cfg_HOME="$(dirname "${RC_PATH}")"
+
 # Note: glob expansion is guaranteed to be alphabetical
 # (https://serverfault.com/a/122743)
 # So use that to determine the `source_first` order.
-shopt -s nullglob
-load_scripts "${cfg_HOME}"/.sh.d/!(rc.*)
-load_scripts "${cfg_HOME}"/.sh.d/rc.0.*
-load_scripts "${cfg_HOME}"/.bash.d/source_first.*
-load_scripts "${cfg_HOME}"/.sh.d/rc.!(0.*)
-load_scripts "${cfg_HOME}"/.bash.d/!(source_first.*)
-load_scripts ~/private-config/sh.d/source_first.* ~/private-config/sh.d/!(source_first.*)
-load_scripts ~/private-config/bash.d/source_first.* ~/private-config/bash.d/!(source_first.*)
+for _rcfile in \
+    "${cfg_HOME}"/.sh.d/!(rc.*) \
+    "${cfg_HOME}"/.sh.d/rc.0.* \
+    "${cfg_HOME}"/.bash.d/source_first.* \
+    "${cfg_HOME}"/.sh.d/rc.!(0.*) \
+    "${cfg_HOME}"/.bash.d/!(source_first.*) \
+    ~/private-config/sh.d/* \
+    ~/private-config/bash.d/*
+do
+    echo "Sourcing '$_rcfile'"
+    . "$_rcfile"
+done
+unset _rcfile
 shopt -u nullglob
-
-# This is here, rather than in .bash_aliases, due to how it determines the
-# bashrc path.
-# TODO in Windows, can we also reload system environment variables? (`cmd`
-# offers `refreshenv`, apparently, but we can't call that in Bash.)
-alias reload="unalias -a ; source \"${BASHRC_PATH}\""
-
-# 'say' is expected to be defined in one of the files sourced above.
-say -n green "Primary local account: "
-say yellow "${primary_local_account}"
-if $id_is_known; then
-    say cyan "You are currently using your primary account."
-else
-    say -n cyan "You are currently using account: "
-    say yellow "$(whoami)"
-fi
 
 # Print a message
 say green "<- bashrc"

@@ -1,6 +1,8 @@
 #!/bin/bash
 # The shebang is just to ensure that Vim knows how to highlight this file.
 
+# TODO: figure out a way to add auto-updating version info (using git?)
+
 if [[ -n "$primary_HOME" ]]; then
     # Check that I have the rest of my "public-config" stuff.
     CONFIG_DIR="${primary_HOME}/public-config"
