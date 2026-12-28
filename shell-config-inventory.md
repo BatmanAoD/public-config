@@ -202,5 +202,5 @@ Summarized from all `TODO` and `XXX` comments in shell configuration, `install`,
 | Platform | Detect VNC/RDP, a running X server; check CAPS mapping |
 | Tools | Try `atuin` again |
 | SSH | Is `ssh-agent` setup needed |
-| `install` | Explain manual steps; skippable and configurable steps; persistent confirmation; force overwrite; dotfiles manager; optional tools (`broot`, `zk`, `how2`, fonts); Vim feature detection and Neovim independence; SSH key generation; Windows options; sandbox directory |
+| `install` | Explain manual steps; skippable and configurable steps; persistent confirmation; force overwrite; dotfiles manager; optional tools (`broot`, `zk`, `how2`); Vim feature detection and Neovim independence; SSH key generation; Windows options; sandbox directory |
 | `README.md` | `local` variables in functions; one file for easily changed options; reorganize `.vimrc` |

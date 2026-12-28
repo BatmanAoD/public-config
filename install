@@ -303,15 +303,7 @@ if $installusingapt; then
     sudo apt-get install xclip
 fi
 
-# TODO: install FiraCode font: https://github.com/tonsky/FiraCode
-# On Windows, with Scoop:
-# ```
-# scoop bucket add nerd-fonts
-# scoop install FiraCode
-# ```
-# ...actually, Consolas, the default Alacritty font on Windows, seems to
-# include most or all of the characters used by Starship.
-# Related: install Scoop and/or WinGet?
+# TODO: install Scoop and/or WinGet?
 
 # TODO: consider installing `zk` (which requires `sqlite3` as well): https://github.com/sirupsen/zk
 
@@ -335,6 +327,7 @@ if ! ${WINDOWS}; then
     else
         cd ~
         mise install --yes
+        mise bootstrap packages apply --yes
         echo Checking for Rust updates
         mise exec -- rustup update
     fi
@@ -342,7 +335,6 @@ fi
 
 # TODO install `broot`? Needs a script, `br`, to be sourced. Just symlink
 # as `.bash.d/br`?
-# TODO install a powerline-compatible font, such as FiraCode, for starship?
 # Other tools:
 # * https://github.com/lotabout/skim (replace fzf, or do they work together?)
 # * https://github.com/mookid/diffr
