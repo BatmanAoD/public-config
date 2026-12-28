@@ -1,6 +1,7 @@
-command -v usage >/dev/null && source <(usage g completion-init bash)
-
 if command -v usage >/dev/null; then
+    source <(usage g completion-init bash)
+    complete -D -F _usage_default_complete -o bashdefault -o default -o filenames
+
     for _spec in ~/public-config/custom_completion_specs/*.usage.kdl; do
         [ -f "$_spec" ] || continue
         _name=$(basename "$_spec" .usage.kdl)
