@@ -196,7 +196,9 @@ fi
 # Tools are listed in `dotfiles/config/mise/config.toml`.
 if ! ${WINDOWS}; then
     mise bootstrap packages apply --yes
+    mise bootstrap packages upgrade --yes
     mise install --yes
+    mise upgrade --yes
     echo Checking for Rust updates
     mise exec -- rustup update
 fi
