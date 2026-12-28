@@ -24,10 +24,6 @@ config files included directly
 -----------
  * most rc files of the form ~/.<type> are included in this directory simply
     as <type>. To set up for use, make symlinks to them, then prepend a `.`.
- * Note:
-    * .Xmodmap -- Should probably be generated instead of included directly.
-    * .Xkbmap -- DEPRECATED, but possibly I should update it to replace .Xmodmap,
-                since apparently it's more portable.
  * Various general-use scripts, which should be linked to in ~/bin; not
         exactly "config" files, but still used to configure a standardized
         working environment
@@ -45,9 +41,3 @@ other TODO items
    easy to change without digging through code and adjusting multiple things
    (e.g. setting primary editor to be Vim, Emacs, or Sublime)
  * Refactor .vimrc to give it some organization
- * Sandbox setup with makefile, inspired by http://stackoverflow.com/a/32485029/1858225
-   * To check whether c++14, etc is supported:
-     ```
-     g++ -std=c++14 2>&1 | grep -q 'unrecognized command line'
-     ```
-
