@@ -174,14 +174,6 @@ if ${LINUX_ANY}; then
     linux_specific=~/public-config/OS_specific/Linux
     
     if $LINUX_NATIVE; then
-        # Install Xmodmap
-        if [[ ! -e ~/.Xmodmap ]]; then
-            echo "Installing Xmodmap"
-            link_s "${linux_specific}"/Xmodmap ~/.Xmodmap
-        else
-            echo "Xmodmap already exists; not overwriting"
-        fi
-
         # Install .i3 config
         mkdir -p ~/.i3
         cd ~/.i3
