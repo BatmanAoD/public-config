@@ -4,10 +4,18 @@
 # Other config-related aliases
 if [[ -n "$CONFIG_DIR" ]]; then
     alias gocfg="godir $CONFIG_DIR/.git"
-    alias pullcfg="(cd $CONFIG_DIR; git pull)"
-    alias pushcfg="(cd $CONFIG_DIR; git commit -a; git push)"
+    pullcfg () (
+        cd "$CONFIG_DIR" && jj git fetch && jj rebase --branch @ --onto 'trunk()'
+    )
+    pushcfg () (
+        cd "$CONFIG_DIR" || return
+        if [[ $(jj log --no-graph -r @ -T empty) != true ]]; then
+            jj commit || return
+        fi
+        jj bookmark advance --to @- && jj git push --revisions @-
+    )
 fi
-# TODO consider doing the same for private config
+# `private-config` is managed manually.
 
 # make some aliases for "doge"-style git.
 function dogegit() {

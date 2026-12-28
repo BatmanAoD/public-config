@@ -26,9 +26,14 @@ in `dotfiles/bash.d/navigation`:
 an argument that was not a number counted its characters,
 so that `up ...` went up three levels.
 
-## WSL editor support
+## Editor support on Windows and WSL
 
 Last present in commit `3bcf1c53`:
+
+- on WSL, `DISPLAY=:0.0` was set in order to select a GUI editor,
+  without checking for a running X server
+- on Windows (`WINDIR` set), GUI editors were tried even without `DISPLAY`;
+  Cygwin and native Windows editor detection had already been dropped
 
 - in `dotfiles/bash.d/editor`: if the editor was a Windows program (under `/mnt/`),
   `edit` started it through `powershell.exe` (`wsl_batch`),
@@ -137,6 +142,43 @@ Last present in commit `3bcf1c53`.
   commented-out code set up `be-root` (`ssh root@localhost`)
 - i3: config in `OS_specific/Linux/i3_config`, linked by `install` to `~/.i3/config`;
   disabled aliases `qi`, `qwks`, `iwks`, `ic`, `qc` for `i3-msg` (`dotfiles/bash.d/desktop`)
+
+## Preserving hashed paths
+
+Last present in commit `3bcf1c53`, in `dotfiles/sh.d/env`.
+
+`ensure_on_path_if_exists` saved the output of `hash -l`
+and sourced it after changing `PATH`,
+so that explicit `hash -p` entries survived.
+These had been used to map GNU utilities (`hash -p "$(which g$util)" $util`)
+until commit `a00e53f` switched to prepending Homebrew's directories to `PATH`.
+
+## `ble.sh`
+
+Last present in commit `3bcf1c53`, as notes only; it was never set up.
+
+[`ble.sh`](https://github.com/akinomyoga/ble.sh) replaces Readline in Bash.
+It was considered because `atuin` recommends it,
+but it apparently did not respect `.inputrc`, which made it frustrating to use.
+
+## Vim as a pager
+
+Last present in commit `3bcf1c53`.
+
+`dotfiles/bash.d/source_first.1.shell` set `PAGER` to `~/bin/vimpager` if it existed.
+It also had a commented-out alternative, `PAGER='view -S ~/.vimpager'`,
+disabled because it was annoying in practice; wanted were working colors,
+and line numbers on by default.
+`dotfiles/vimpagerrc` sourced `~/.vimrc`, set `nu`,
+and mapped `Space` and `b` to page down and up, and `q` to close the buffer.
+
+## Cygwin X server
+
+Last present in commit `3bcf1c53`, in `dotfiles/bash.d/desktop`.
+
+`start_xwin` (Cygwin only) ran `startxwin` unless an `XWin` process existed,
+logging to a `/tmp/xwin_stdout_*` file,
+and set `DISPLAY=localhost:0` once it was running.
 
 ## Workspaces
 

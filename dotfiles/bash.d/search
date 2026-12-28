@@ -4,23 +4,22 @@
 # Find leftover git conflict markers
 alias findconflicts="rg '^<<<<<<<|^\|{7}|^=======$|^>>>>>>>'"
 
-# Search-and-replace in multiple files
-# TODO consider interactive version using vim:
-# https://github.com/BurntSushi/ripgrep/issues/74#issuecomment-625440008
-# Also, the `ruplacer` crate appears to generate valid patch output.
+# Search-and-replace in multiple files; `-i` asks about each match
 global_repl ()
 {
-    if [[ "$1" == "-d" ]]; then
-        dirname="$2"
-        shift 2
-    else
-        dirname="."
-    fi
+    local dirname="." mode=(--accept-all)
+    while true; do
+        case $1 in
+            -d) dirname="$2"; shift 2 ;;
+            -i) mode=(); shift ;;
+            *) break ;;
+        esac
+    done
     if [[ $# -ne 2 ]]; then
-        echo "USAGE: global_repl [-d <dir>] <pattern> <replacement>" >&2
-        return
+        echo "USAGE: global_repl [-i] [-d <dir>] <pattern> <replacement>" >&2
+        return 1
     fi
-    fastmod --accept-all "$1" "$2" "$dirname"
+    fastmod "${mode[@]}" "$1" "$2" "$dirname"
 }
 alias gr=global_repl
 alias rsub=global_repl

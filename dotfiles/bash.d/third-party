@@ -11,9 +11,9 @@ fi
 
 hash aws_completer && complete -C "$(which aws_completer)" aws
 
-# TODO: `atuin` recommends ble.sh, a readline in Bash.
-# ... but `ble.sh` apparently doesn't respect .inputrc, so it's frustrating to use.
-# There were some other oddities I found while trying to use atuin in Bash.
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+
+# TODO: try `atuin` again; there were some oddities while using it in Bash.
 # eval "$(atuin init bash)"
 
 if hash eza 2>/dev/null; then

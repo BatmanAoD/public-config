@@ -21,4 +21,3 @@ if [[ -r "$HOME/.completions" ]]; then
 fi
 hash kubectl 2>/dev/null && . <(kubectl completion bash)
 hash jj 2>/dev/null && . <(COMPLETE=bash jj)
-set completion-ignore-case on

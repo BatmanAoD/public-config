@@ -32,3 +32,8 @@ autoload -U +X bashcompinit && bashcompinit
 complete -o nospace -C $(brew --prefix)/bin/nomad nomad
 
 bindkey " " magic-space
+
+unalias run-help 2>/dev/null
+autoload -Uz run-help
+[[ -d /usr/share/zsh/$ZSH_VERSION/help ]] && HELPDIR=/usr/share/zsh/$ZSH_VERSION/help
+alias help=run-help

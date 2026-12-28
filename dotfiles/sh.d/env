@@ -38,14 +38,9 @@ ensure_on_path_if_exists () {
     #         sed -e "s;:$1:;:;g" -e "s;^:;;" -e "s;:\$;;"`
     # }
 
-    # Preserve any existing explicit hashed paths
-    save_paths="`mktemp`"
-    hash -l | grep -v 'hash table empty' > "$save_paths"
     for p in "$@"; do
         append_path "$p"
     done
-    . "$save_paths"
-    rm "$save_paths"
 }
 
 export PNPM_HOME="${HOME}/Library/pnpm"
@@ -58,19 +53,17 @@ ensure_on_path_if_exists \
     "/home/linuxbrew/.linuxbrew/bin" \
     "${HOME}/.local/bin" \
     "${HOME}/.codeium/windsurf/bin" \
-    "${HOME}.antigravity/antigravity/bin" \
+    "${HOME}/.antigravity/antigravity/bin" \
     "$PNPM_HOME" \
     "$HOME/bin" \
     "/opt/local/bin" \
     "/opt/local/sbin"
 
 ### other env stuff
-# TODO consider porting over the Bash logic, instead
-export EDITOR=vi
 
 # Setup from MacPorts
 # TODO: to avoid the duplication of `case` logic, extend the `not_on_path` function above to handle other vars
-case :${MANPATH}: in *:"$/opt/local/share/man":*) ;; *) export MANPATH="/opt/local/share/man:$MANPATH";; esac
+case :${MANPATH}: in *:"/opt/local/share/man":*) ;; *) export MANPATH="/opt/local/share/man:$MANPATH";; esac
 
 
 if hash go 2>/dev/null; then
@@ -88,6 +81,25 @@ if [ -f /opt/homebrew/bin/brew ]; then
     eval "`/opt/homebrew/bin/brew shellenv`"
 fi
 
+# GNU utilities are more feature-rich.
+# The most important one is 'readlink'.
+if ! readlink --version 2>/dev/null | grep -q GNU; then
+    # recommended by https://gist.github.com/skyzyx/3438280b18e4f7c490db8a2a2ca0b9da
+    if hash brew 2>/dev/null; then
+        export BREW_PREFIX="`brew --prefix`"
+        for bindir in "$BREW_PREFIX"/opt/*/libexec/gnubin "$BREW_PREFIX"/opt/*/bin; do
+            if [ -d "$bindir" ]; then PATH="$bindir:$PATH"; fi
+        done
+        for mandir in "$BREW_PREFIX"/opt/*/libexec/gnuman "$BREW_PREFIX"/opt/*/share/man/man1; do
+            if [ -d "$mandir" ]; then export MANPATH="$mandir:$MANPATH"; fi
+        done
+    fi
+    # repeat the same check
+    if ! readlink --version 2>/dev/null | grep -q GNU; then
+        echo "warning: GNU utilities not available." >&2
+    fi
+fi
+
 # Rust
 if [ -f "$HOME/.cargo/env" ]; then
     . "$HOME/.cargo/env"
@@ -96,4 +108,51 @@ fi
 # NPM
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+
+# Editor. This comes last so that every `PATH` addition is searched.
+if [ -n "$WINDIR" ] || grep -qE "([Mm]icrosoft|WSL)" /proc/version 2>/dev/null; then
+    echo 'No editor support specific to Windows or WSL is set up; see "Editor support on Windows and WSL" in ~/public-config/meta.md' >&2
+fi
+
+editors="vim vi"
+if [ -z "$SSH_CONNECTION$SSH_TTY" ]; then
+    if [ -n "$DISPLAY" ] || [ "`uname -s`" = Darwin ]; then
+        editors="neovide nvim-qt gvim code $editors"
+    fi
+fi
+export NEWWINDOW_EDIT_CMD=
+for editor in $editors; do
+    if command -v "$editor" >/dev/null 2>&1; then
+        NEWWINDOW_EDIT_CMD=$editor
+        break
+    fi
+done
+case $NEWWINDOW_EDIT_CMD in
+    "")
+        echo "no editor (even vi) found!" >&2
+        ;;
+    neovide)
+        export VISUAL="neovide --no-fork"
+        # Neovide does not fork by default.
+        # See https://github.com/neovide/neovide/pull/2512
+        export NEOVIDE_FORK=1
+        ;;
+    nvim-qt)
+        export VISUAL="nvim-qt --no-fork"
+        ;;
+    gvim)
+        export VISUAL="gvim -f"
+        ;;
+    code)
+        export VISUAL="code --wait"
+        ;;
+    *)
+        export VISUAL="$NEWWINDOW_EDIT_CMD"
+        ;;
+esac
+if [ -n "$NEWWINDOW_EDIT_CMD" ]; then
+    export EDITOR="$VISUAL"
+fi
+export PEDITOR="$EDITOR"
+export EDOVER="$VISUAL"
+unset editor editors

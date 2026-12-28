@@ -1,53 +1,8 @@
 #!/bin/bash
 # The shebang is just to ensure that Vim knows how to highlight this file.
 
-# TODO: The editor-finding logic no longer handles special cases for Cygwin or
-# native Windows. If this is needed at some point, check the git history for
-# notes on the old approaches, then...implement something better.
-editors="vim vi"
-if [[ -n $DISPLAY ]] || $MAC_OSX || $WINDOWS; then
-    editors="neovide nvim-qt gvim code $editors"
-fi
-export NEWWINDOW_EDIT_CMD=
-for editor in $editors; do
-    if hash "$editor" 2>/dev/null; then
-        NEWWINDOW_EDIT_CMD=$editor
-        break
-    fi
-done
-unset editor
-if [[ -z $NEWWINDOW_EDIT_CMD ]]; then
-    echo "no editor (even vi) found!" >&2
-else
-    case $NEWWINDOW_EDIT_CMD in
-        neovide)
-            VISUAL="$NEWWINDOW_EDIT_CMD --no-fork"
-            # Neovide does not fork by default.
-            # See https://github.com/neovide/neovide/pull/2512
-            export NEOVIDE_FORK=1
-            ;;
-        nvim-qt)
-            VISUAL="$NEWWINDOW_EDIT_CMD --no-fork"
-            ;;
-        gvim)
-            VISUAL="gvim -f"
-            ;;
-        code)
-            VISUAL="code --wait"
-            ;;
-        *)
-            VISUAL="$NEWWINDOW_EDIT_CMD"
-            ;;
-    esac
-    EDITOR=$VISUAL
-fi
+# The editor is chosen in `sh.d/env`.
 
-export PEDITOR="$EDITOR"
-export EDOVER="$VISUAL"
-
-if $WSL; then
-    echo 'WSL editor support was removed; see "WSL editor support" in ~/public-config/meta.md' >&2
-fi
 edit () { "$NEWWINDOW_EDIT_CMD" "$@" ; }
 
 edvar() {

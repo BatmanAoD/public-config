@@ -81,9 +81,6 @@ WSL=false   # Linux Subsystem on Windows
 # See https://stackoverflow.com/a/43618657/1858225
 if grep -qE "([Mm]icrosoft|WSL)" /proc/version &>/dev/null; then
     WSL=true
-    # TODO check if X11 server is running somehow? (xset? not installed by
-    # default...)
-    export DISPLAY=:0.0
 elif [[ -d "$WINDIR" ]]; then
     WINDOWS=true
     # Cygwin-specific oddities

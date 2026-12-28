@@ -1,6 +1,5 @@
 ## Bash
 
-* Readline replacement: https://github.com/akinomyoga/ble.sh
 * 'modern' 'library' stuff: https://github.com/modernish/modernish
 
 ## NuShell

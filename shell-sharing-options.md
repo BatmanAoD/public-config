@@ -26,9 +26,7 @@ done
 ```
 
 The loop itself is untested.
-Sourcing `sh.d/env` through `emulate sh -c` was tested: `PATH` and `EDITOR` are set,
-but `hash -l` fails twice with `bad option: -l`, so hashed paths are not preserved.
-That line needs a portable replacement (or removal) first.
+Sourcing `sh.d/env` through `emulate sh -c` was tested: `PATH` and `EDITOR` are set.
 
 ## Options
 

@@ -53,9 +53,11 @@ Everything else was typed at most twice, mostly never.
 | Chunk | Summary | Uses |
 |---|---|---|
 | `path_helper` | macOS base `PATH` | n/a |
-| `ensure_on_path_if_exists` | Appends existing directories to `PATH` once, preserving hashed commands | indirect |
+| `ensure_on_path_if_exists` | Appends existing directories to `PATH` once | indirect |
 | `PATH` entries | `mise` shims, `~/bin`, Go, Yarn, Linuxbrew, `~/.local/bin`, Windsurf, Antigravity, `pnpm`, MacPorts | n/a |
-| Tool setup | `EDITOR=vi`, `MANPATH`, `GOPATH`, Homebrew `shellenv`, Cargo, `nvm` | n/a |
+| GNU utilities | Puts Homebrew GNU tools on `PATH` if `readlink` is not GNU | n/a |
+| Editor detection | Sets `NEWWINDOW_EDIT_CMD`, `VISUAL`, `EDITOR`, `PEDITOR`, `EDOVER`; no GUI editor over SSH | n/a |
+| Tool setup | `MANPATH`, `GOPATH`, Homebrew `shellenv`, Cargo, `nvm` | n/a |
 
 ## Platform bootstrap (`bash.d/source_first.0.bootstrap`, also used by `install`)
 
@@ -105,7 +107,6 @@ Sourced early, because Bash expands aliases when a function is defined.
 
 | Name | Summary | Uses |
 |---|---|---|
-| GNU utilities | Puts Homebrew GNU tools on `PATH` if `readlink` is not GNU | n/a |
 | `sudo`, `xargs` | Allow aliases after these commands | 41, 23 |
 | `expand` | Prints what an alias expands to (`echo` with alias expansion of the next word) | 0 |
 | `cat` | `bat` if present, else `cat -v` | 1652 |
@@ -144,14 +145,13 @@ Sourced early, because Bash expands aliases when a function is defined.
 | Name | Summary | Uses |
 |---|---|---|
 | `edit` | Open files in the preferred editor (`neovide`, `nvim-qt`, `gvim`, `code`, `vim`, `vi`) | 5033 |
-| Editor detection | Sets `NEWWINDOW_EDIT_CMD`, `VISUAL`, `EDITOR`, `PEDITOR`, `EDOVER` | n/a |
 | `edvar` | Edit a variable's value in the editor | 1 |
 
 ## Search and replace (`bash.d/search`)
 
 | Name | Summary | Uses |
 |---|---|---|
-| `rsub`, `gr`, `global_repl` | Search and replace in many files (`fastmod`) | 110, 0, 0 |
+| `rsub`, `gr`, `global_repl` | Search and replace in many files (`fastmod`); `-i` confirms each match | 110, 0, 0 |
 | `findconflicts` | Find leftover conflict markers | 0 |
 
 ## Shell and history helpers (`bash.d/shell`)
@@ -177,7 +177,6 @@ Sourced early, because Bash expands aliases when a function is defined.
 | `git`: `dogegit` | `wow`, `such`, `very`, etc. as Git aliases | 0 |
 | `homebrew` | Linuxbrew `shellenv` | n/a |
 | `third-party` | `fzf`, AWS completion, `eza`, `sccache` | n/a |
-| `desktop` | `start_xwin` (Cygwin) | 0 |
 | `startup_notes`: `print_notes`, `mknote`, `delnote` | Print `startup_notes/` in each new shell; add or remove notes | 0 (printing is indirect) |
 
 ## Other files
@@ -189,36 +188,19 @@ Sourced early, because Bash expands aliases when a function is defined.
 | `bin/clean-vim-undo` | Delete Vim undo files of deleted files | 0 |
 | `bin/fileselect` | Symlink files into a temporary directory and open it | 0 |
 
-## Apparent defects noticed while reading
-
-Found by reading, not by running, except where noted.
-None are fixed here.
-
-| Where | Problem |
-|---|---|
-| `source_first.1.shell` | Staleness check runs `ls-LINUX_NATIVE` (presumably `ls-remote`) through `timeout`, which cannot run an alias |
-| `source_first.1.shell` | `HOMEBIN` is not defined |
-| `source_first.3.completion` | `set completion-ignore-case on` overwrites positional parameters |
-| `sh.d/env` | `"${HOME}.antigravity/..."` lacks a `/`; `"$/opt/local/share/man"` has a stray `$`, so `MANPATH` grows |
-| `sh.d/env` | `hash -l` is Bash-only; `zsh` reports `bad option: -l` (verified by running) |
-
 ## TODO notes
 
 Summarized from all `TODO` and `XXX` comments in shell configuration, `install`, and `README.md`.
 
 | Area | TODOs |
 |---|---|
-| Loading | Show version info; reload Windows environment; source `bootstrap` from `bash.d` instead of `bashrc`; locate the config via the bootstrap script instead of a user-name list |
-| `sh.d/env` | Edit variables other than `PATH`; handle trailing slashes; enable prepend/remove without `eval`; port the Bash editor logic |
+| Loading | Show version info; reload Windows environment; locate the config via the bootstrap script instead of a user-name list |
+| `sh.d/env` | Edit variables other than `PATH`; handle trailing slashes; enable prepend/remove without `eval` |
 | Portability | Configure Nushell to use `sh.d` (`profile`); Nushell (`install`) |
-| Prompt | Try `bash-preexec`; make the `PROMPT_COMMAND` duplicate check robust; report the `starship` ordering bug |
-| Editor | Cygwin/native Windows editor detection; fragile WSL check |
-| Pager | Make Vim work as pager, and record what was wrong with it |
+| Prompt | Drop the `starship` init workaround once it handles an array `PROMPT_COMMAND` (starship/starship#6962) |
 | Files | `open` via `xdg-open` and for files without extension or multiple files; `tildepath` with spaces in user names; choose `bat` theme automatically |
-| Search | Interactive replace through Vim |
 | Platform | Detect VNC/RDP, a running X server; check CAPS mapping |
-| Tools | `atuin` with `ble.sh` |
+| Tools | Try `atuin` again |
 | SSH | Is `ssh-agent` setup needed |
-| Config repos | Treat `private-config` like `public-config` |
 | `install` | Explain manual steps; skippable and configurable steps; persistent confirmation; force overwrite; dotfiles manager; optional tools (`broot`, `zk`, `how2`, fonts); Vim feature detection and Neovim independence; SSH key generation; Windows options; sandbox directory |
-| `README.md` | `local` variables in functions; one file for easily changed options; reorganize `.vimrc`; sandbox `Makefile` |
+| `README.md` | `local` variables in functions; one file for easily changed options; reorganize `.vimrc` |
