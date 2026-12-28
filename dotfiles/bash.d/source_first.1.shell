@@ -42,23 +42,7 @@ fi
 
 # LINUX_NATIVE is set in the `bootstrap` script
 if $LINUX_NATIVE; then
-    if [[ -n "${primary_HOME}" ]]; then
-        # Currently using xmodmap instead of xkbmap
-        if [[ -r "${primary_HOME}/.Xmodmap" ]]; then
-            xmodmap "${primary_HOME}/.Xmodmap"
-        else
-            echo "WARNING: ${primary_HOME}/.Xmodmap not found!" >&2
-        fi
-    fi
-    # TODO check if CAPS is configured, and if so, manually load Xmodmap? (Bug
-    # in some WMs...)
-    if [[ -f "${primary_HOME}/.Xkbmap" ]]; then
-        echo "WARNING: Use of ${primary_HOME}/.Xkbmap is deprecated!" >&2
-        if [[ -n "$CONFIG_DIR" ]]; then
-            echo "Latest keymapping customizations can be found" >&2
-            echo "in $CONFIG_DIR/.Xmodmap" >&2
-        fi
-    fi
+    echo "use xkb to set up caps:swapescape on any given compositor; see xkbcommon.org"
 fi
 
 if $LINUX_ANY; then
@@ -165,9 +149,3 @@ fi
 #     export JAVA_HOME="$(/usr/libexec/java_home)"
 # fi
 
-if $WSL; then
-    if hash wsl-open 2>/dev/null; then
-        # Adding wsl-open as a browser
-        export BROWSER=wsl-open
-    fi
-fi

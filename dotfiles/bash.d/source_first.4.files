@@ -59,27 +59,7 @@ alias addpath=ensure_on_path_if_exists
 
 # Find a script to generically open files
 if $WSL || $WINDOWS; then
-    if hash wsl-open 2>/dev/null; then
-        # TODO use xdg-open, which should call wsl-open? (Mailcap must be
-        # configured for this)
-        alias open=wsl-open
-        # XXX TODO for files without an extension:
-        # https://superuser.com/q/13653
-    else
-        # In git-bash, etc
-        if hash start 2>/dev/null; then
-            # TODO: handle multiple files, other args?
-            # See 'wsl_batch' function
-            win-open () {
-                start "" "$(absp "$1")"
-            }
-        else
-            win-open () {
-                wsl_batch start "$@"
-            }
-        fi
-        alias open=win-open
-    fi
+    echo 'No generic `open` command is set up; see "Generic open on Windows and WSL" in ~/public-config/meta.md' >&2
 elif $MAC_OSX; then
     # Mac OS X already has an 'open' command that behaves appropriately.
     :
@@ -117,11 +97,6 @@ alias mo="$PAGER"
 alias less="$PAGER"
 alias p="$PAGER"
 
-# Use '-U' because otherwise this causes unacceptable slowdown in dirs with
-# lots of entries.
-alias lsd='echo "DIR:" && pwd && echo "*    *    *    *" && ls -U'
-alias cls='clear; clear; clear; lsd'
-
 type bat &>/dev/null
 if [[ $? -eq 0 ]]; then
     alias cat='bat -P --theme="DarkNeon"'
@@ -136,20 +111,6 @@ else
     alias cat='cat -v'
     alias mdcat=\cat
 fi
-
-# Returns 0 if the file path *or any parent dirs* is a symlink
-is_symlink () {
-    if [[ -L "$1" ]]; then
-        return 0
-    fi
-    parent="$(dirname -- "$1")"
-    if [[ ! -e "$parent" || "$parent" = "$1" ]]; then
-        # This is not actually a file argument, or we have reached the "top
-        # level" (not root unless we had an abspath)
-        return 1
-    fi
-    is_symlink "$parent"
-}
 
 # If the path is under a home dir, replace with the correct ~usrname
 tildepath() {
@@ -199,52 +160,6 @@ abspath() {
         tmp_path="$(tildepath "$tmp_path")"
     fi
     echo $tmp_path
-}
-
-swaptwo() {
-    local tmpfile
-    tmpfile=$(mktemp $TMP/fswapXXXXXXXXX)
-    trap "rm -f $tmpfile; trap - RETURN" RETURN
-    #TODO for safety, check permissions first
-    mv -f $1 $tmpfile
-    mv -f $2 $1
-    mv -f $tmpfile $1
-}
-
-fswap() {
-    local src dst files
-    src=
-    dst=
-    files=
-    while [[ $# -ne 0 ]]; do
-        case $1 in
-            --from|-f|--source|-s) src=$2; shift;;
-            --to|-t|--dest*|-d) dst=$2; shift;;
-            *) files="${files} $1";;
-        esac
-        shift
-    done
-    if [[ -z $dst || -z $src ]]; then
-        swaptwo $files
-    else
-        if [[ -n $files ]]; then
-            files=$(\ls $src)
-        fi
-        for fname in $files; do
-            swaptwo $src/$fname $dst/$fname
-        done
-    fi
-}
-
-# check if file $1 contains $2
-# TODO use 'comm' instead.
-contains() {
-    if [[ $(diff $1 $2 | grep -P "^<") == "" ]]; then
-        echo $1 contains $2
-        return 0
-    else
-        return 1
-    fi;
 }
 
 # Easy extract

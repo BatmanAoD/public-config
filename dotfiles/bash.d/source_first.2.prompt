@@ -48,10 +48,13 @@ else
 fi
 
 set_title() {
-    if [[ -n $1 ]]; then
-        newtitle=$1
-    else
-        newtitle="$(curr_proj)"
+    local newtitle=$1 git_dir
+    if [[ -z $newtitle ]]; then
+        if git_dir="$(git rev-parse --show-toplevel 2>/dev/null)"; then
+            newtitle="$(basename "$git_dir")"
+        else
+            newtitle="$(basename "$(tildepath "$PWD" 2>/dev/null)")"
+        fi
     fi
     echo -en "\e]0;${newtitle}\007"
 }

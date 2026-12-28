@@ -1,11 +1,6 @@
 #!/bin/bash
 # The shebang is just to ensure that Vim knows how to highlight this file.
 
-if $USING_STDERRED; then
-    # This is more useful than >&2 when using stderred. (use with | )
-    alias toerr="perl -n -e 'print STDERR \$_; \$lines = \$.;' -e 'END { exit \$lines }'"
-fi
-
 # 'echo' with simple 'tput' magic
 say() {
     declare -A tput_sanity_map

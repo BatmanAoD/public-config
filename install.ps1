@@ -28,5 +28,3 @@ if ($?) {
 else {
     wsl --install
 }
-
-& "$PSScriptRoot\installConfig.ps1"

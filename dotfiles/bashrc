@@ -54,14 +54,9 @@ load_scripts ~/private-config/bash.d
 
 # This is here, rather than in .bash_aliases, due to how it determines the
 # bashrc path.
-# `extraconfigcmds` is a set of commands used to restore any "additional" setup
-# that was in place before the reload. I'm not sure why the `eval` is
-# necessary.
-# TODO on repeated 'reload'ing, it appears that 'extraconfigcmds' grows
-# geometrically. Fix this.
 # TODO in Windows, can we also reload system environment variables? (`cmd`
 # offers `refreshenv`, apparently, but we can't call that in Bash.)
-alias reload="unalias -a ; source \"${BASHRC_PATH}\" ; eval \${extraconfigcmds}"
+alias reload="unalias -a ; source \"${BASHRC_PATH}\""
 
 # 'say' is expected to be defined in one of the files sourced above.
 say -n green "Primary local account: "

@@ -5,7 +5,6 @@ lib*.rlib
 *.old
 *.pyc
 *.ignore
-*.bak_gr
 neovide_backtraces.log
 .vscode/*
 .DS_Store

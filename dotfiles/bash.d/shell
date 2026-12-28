@@ -9,23 +9,6 @@ alias heval=histeval
 # allowing me to take advantage of all this muscle memory...
 alias :q="exit"
 
-alias gmake="gmake -s"
-
-# some funcs and aliases aren't immediately loaded. Define these.
-# (Every function that defines new functions should be added to the
-# functions_with_defs variable; these should be separated with semicolons.)
-alias defallfuncs='eval ${functions_with_defs}'
-
-alias save_func=save_function
-alias savefunction=save_function
-alias savefunc=save_function
-alias savfunc=save_function
-alias sfunc=save_function
-
-alias savealias=save_alias
-alias savalias=save_alias
-alias salias=save_alias
-
 # import/export history (i.e., write history so far, re-read history file)
 histout ()
 {
@@ -50,52 +33,4 @@ histin ()
     if [[ -n $ORIG_HISTFILE ]]; then
         export HISTFILE=$ORIG_HISTFILE
     fi
-}
-
-# Given a PID, print the number of threads
-numthreads ()
-{
-    if [[ $# -ne 1 ]]; then
-        echo "USAGE: numthreads <PID>" >&2
-        return 1
-    fi
-
-    # NOTE: This ONLY works in Linux 2.7+ (or...something like that.)
-    cat /proc/${1}/stat | awk '{print $20}'
-}
-
-save_alias ()
-{
-    local suffix tosave;
-    while [[ $# -ne 0 ]]; do
-        case $1 in
-            --suff* | -s)
-                suffix=".$2";
-                shift 2
-            ;;
-            *)
-                tosave="$tosave $1";
-                shift
-            ;;
-        esac;
-    done;
-    alias $tosave >> ~/.bash.d/aliases$suffix
-}
-
-save_function ()
-{
-    local suffix tosave;
-    while [[ $# -ne 0 ]]; do
-        case $1 in
-            --suff* | -s)
-                suffix=".$2";
-                shift 2
-            ;;
-            *)
-                tosave="$tosave $1";
-                shift
-            ;;
-        esac;
-    done;
-    declare -f $tosave >> ~/.bash.d/functions$suffix
 }

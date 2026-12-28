@@ -30,7 +30,6 @@ config files included directly
 
 config files to eventually re-write as generated code
 -----------
- * .i3/config
  * crontab (how to generate programmatically?)
  * Nu config - use Nu to generate, then append customizations
 

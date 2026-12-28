@@ -6,8 +6,9 @@ alias home="godir ~"
 alias back="popd >/dev/null && here_info"
 
 here_info() {
-    lsd
-    set_proj    # TODO: make switching projects more intentional?
+    # Use '-U' because otherwise this causes unacceptable slowdown in dirs with
+    # lots of entries.
+    echo "DIR:" && pwd && echo "*    *    *    *" && ls -U
 }
 
 godir() {
@@ -24,42 +25,17 @@ godir() {
     fi
 }
 
-# TODO `*_proj` functions should probably be in .bash.d/workspaces
-set_proj() {
-    # TODO: This could be more feature-rich, e.g. handling other VCS systems
-    # TODO: Use `projname` more widely?
-    git_dir="$(git rev-parse --show-toplevel 2>/dev/null)"
-    if [[ $? -eq 0 ]]; then
-        projname="$(basename "$git_dir")"
-    else
-        projname="$(basename "$(tildepath "$PWD")")"
-    fi
-}
-
-curr_proj() {
-    if [[ -z "$projname" ]]; then
-        set_proj
-    fi
-    echo $projname
-}
-
 up() {
-    DOWN_DIR=$PWD
-    local numdirs
-    if [[ -z $1 ]]; then
-        godir ../
-    else
-        if [[ "$1" -eq "$1" ]] 2>/dev/null; then
-            numdirs=$1
-        else
-            numdirs=${#1}
-        fi
-        pdir=''
-        for (( i=1; i<=$numdirs; i++)); do
-            pdir="../$pdir"
-        done
-        godir $pdir
+    if [[ -n $1 && ! $1 =~ ^[0-9]+$ ]]; then
+        echo "USAGE: up [<number-of-levels>]" >&2
+        return 1
     fi
+    DOWN_DIR=$PWD
+    local numdirs=$((10#${1:-1})) pdir=./ i
+    for (( i=1; i<=numdirs; i++ )); do
+        pdir="../$pdir"
+    done
+    godir $pdir
     UP_DIR=$PWD
 }
 

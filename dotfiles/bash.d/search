@@ -1,55 +1,8 @@
 #!/bin/bash
 # The shebang is just to ensure that Vim knows how to highlight this file.
 
-# If 'ack-grep' is installed, invoke it using `ack`.
-type ack &>/dev/null
-if [[ $? -ne 0 ]]; then
-    type ack-grep &>/dev/null
-    if [[ $? -eq 0 ]]; then
-        alias ack=ack-grep
-    fi
-fi
-
-# "recursive search" - pick the best available grep tool
-type rg &>/dev/null
-if [[ $? -eq 0 ]]; then
-    alias rs=rg
-else
-    type ack &>/dev/null
-    if [[ $? -eq 0 ]]; then
-        alias rs=ack
-    fi
-fi
-
 # Find leftover git conflict markers
-alias findconflicts="rs '^<<<<<<<|^\|{7}|^=======$|^>>>>>>>'"
-
-REGEX_SEP='!'
-
-# WARNING: `sd` does not create backups, so `gr_restore` won't work.
-# See https://github.com/chmln/sd/issues/4
-# Also, there are some gotchas with captures:
-# https://github.com/chmln/sd/issues/44
-# if hash sd 2>/dev/null; then
-#     global_repl_impl ()
-#     {
-#         # Assume ripgrep is installed
-#         rg --files "$1" | xargs sd "$2" "$3"
-#     }
-if hash fastmod 2>/dev/null; then
-    global_repl_impl ()
-    {
-        fastmod --accept-all "$2" "$3" "$1"
-    }
-else
-    global_repl_impl ()
-    {
-        pattern="$2"
-        replacement="${3//\$/\\\$}"
-        # rs is aliased to ack or rg
-        rs -g '!*.bak_gr' -l -- "$pattern" "$dirname" | xargs perl -pi.bak_gr -E "s${REGEX_SEP}${pattern}${REGEX_SEP}${replacement}${REGEX_SEP}g"
-    }
-fi
+alias findconflicts="rg '^<<<<<<<|^\|{7}|^=======$|^>>>>>>>'"
 
 # Search-and-replace in multiple files
 # TODO consider interactive version using vim:
@@ -67,29 +20,7 @@ global_repl ()
         echo "USAGE: global_repl [-d <dir>] <pattern> <replacement>" >&2
         return
     fi
-    global_repl_impl "$dirname" "$1" "$2"
+    fastmod --accept-all "$1" "$2" "$dirname"
 }
 alias gr=global_repl
 alias rsub=global_repl
-
-# Restore global_repl backups
-gr_restore () {
-    topdir='.'
-    if [[ $# -eq 1 ]]; then
-        topdir="$1"
-    fi
-    for i in $(find "$topdir" -name '*.bak_gr'); do
-        mv -f "$i" "${i%.bak_gr}"
-    done
-}
-
-# Remove backup files created by global_repl
-rmbak_gr () {
-    topdir='.'
-    if [[ $# -eq 1 ]]; then
-        topdir="$1"
-    fi
-    for i in $(find "$topdir" -name '*.bak_gr'); do
-        rm "$i"
-    done
-}

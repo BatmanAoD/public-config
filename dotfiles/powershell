@@ -1,5 +1,0 @@
-Set-PSReadlineOption -EditMode vi
-
-function universal_symlink ($target, $link) {
-    New-Item -Path $link -ItemType SymbolicLink -Value $target
-}

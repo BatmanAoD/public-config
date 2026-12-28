@@ -1,4 +1,0 @@
-#!/bin/bash
-# The shebang is just to ensure that Vim knows how to highlight this file.
-
-# Functions defined by 'save_function'

@@ -57,7 +57,6 @@ ensure_on_path_if_exists \
     "${HOME}/.yarn/bin" "${HOME}/.config/yarn/global/node_modules/.bin" \
     "/home/linuxbrew/.linuxbrew/bin" \
     "${HOME}/.local/bin" \
-    "${HOME}/.fluvio/bin" \
     "${HOME}/.codeium/windsurf/bin" \
     "${HOME}.antigravity/antigravity/bin" \
     "$PNPM_HOME" \

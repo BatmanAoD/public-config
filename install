@@ -99,7 +99,7 @@ if [[ (-e ~/.bashrc) && !(-h ~/.bashrc) ]]; then
 fi
 
 # TODO: consider using a dotfiles manager; probably either toml-bombadil or chezmoi
-for prog in bash input gdb irb vim zsh git ack ycm ripgrep profile wezterm sh; do
+for prog in bash input gdb irb vim zsh git ycm ripgrep profile wezterm sh; do
     echo Installing rc files for ${prog}
     for file in ~/public-config/dotfiles/${prog}* ~/private-config/dotfiles/${prog}*; do
         rcname=".$(basename "${file}")"
@@ -171,21 +171,6 @@ done
 
 if ${LINUX_ANY}; then
     # Linux-specific
-    linux_specific=~/public-config/OS_specific/Linux
-    
-    if $LINUX_NATIVE; then
-        # Install .i3 config
-        mkdir -p ~/.i3
-        cd ~/.i3
-        if [[ ! -e config ]]; then
-            echo Installing i3 config
-            link_s "${linux_specific}/i3_config"
-            mv i3_config config
-        else
-            echo i3 config already installed
-        fi
-    fi
-
     if $WSL; then
         host_git="$(where.exe git.exe)"
         if [[ $? -ne 0 ]]; then
@@ -438,11 +423,6 @@ else
 
 fi
 
-# The original sshrc repo apparently no longer exists. I have found forks, but
-# they are pretty old.
-# I should reconsider whether I actually want this functionality, and/or if
-# there's a better way to accomplish something similar.
-
 # TODO: install how2? (Not sure how useful it is yet; requires nodejs and some
 # fiddling to make it work; specifically, how2 assumes nodejs executable is
 # called `node`)
@@ -458,15 +438,5 @@ fi
 # Windows tools are not installed; those should be installed using `install.ps1`.
 
 if $WSL; then
-    if ! hash wsl-open 2>/dev/null; then
-        echo "installing wsl-open"
-        # Install wsl-open
-        git clone https://github.com/4U6U57/wsl-open/ ~/ToolsBld/wsl-open
-        cd ~/ToolsBld/wsl-open
-        # TODO keep this updated? tool hasn't changed in a year and a half, as of Oct 2022
-        git checkout v2.2.1
-        chmod a+x ./wsl-open.sh
-        cd ~/bin
-        link_s ~/ToolsBld/wsl-open/wsl-open.sh
-    fi
+    echo 'No generic `open` command is set up; see "Generic open on Windows and WSL" in ~/public-config/meta.md' >&2
 fi
