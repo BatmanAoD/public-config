@@ -42,7 +42,7 @@ Everything else was typed at most twice, mostly never.
 
 | Chunk | Summary | Uses |
 |---|---|---|
-| `bashrc` | Skips non-interactive shells and `SKIP_CUSTOM_CFG=true`; `umask 002`; loads `~/.sh.d` and `~/.bash.d`, then the `private-config` equivalents; prints entry and exit markers | n/a |
+| `bashrc` | Skips non-interactive shells and `SKIP_CUSTOM_CFG=true`; loads `~/.sh.d` and `~/.bash.d`, then the `private-config` equivalents; prints entry and exit markers | n/a |
 | Load order | `sh.d/env`, `sh.d/rc.0.*`, the shell's `source_first.*`, the other `sh.d/rc.*`, the shell's other files | indirect |
 | `reload` (`sh.d/rc.shell`) | Drops all aliases and re-sources `.bashrc` or `.zshrc` | not counted |
 | `profile` | Sources `sh.d` except `rc.*`; sources `.bashrc` under Bash; OrbStack and Cargo setup | n/a |
@@ -194,7 +194,7 @@ Bash only; `zsh` has spelling correction instead.
 
 | Chunk | Summary |
 |---|---|
-| `source_first.0.bootstrap` | `umask`, history, shell options, spelling correction |
+| `source_first.0.bootstrap` | History, shell options, spelling correction |
 | `source_first.1.keys` | vi mode and the key bindings from `inputrc` |
 | `source_first.1.mise`, `source_first.2.prompt` | `mise activate`; `starship`, else a colored prompt; `set_title` hook |
 | `source_first.3.completion` | `compinit`, `bashcompinit`, and tool completions |

@@ -1,7 +1,5 @@
 #!/bin/zsh
 
-umask 002
-
 HISTFILE=~/.zsh_hist
 HISTSIZE=100000
 SAVEHIST=100000

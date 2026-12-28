@@ -249,3 +249,11 @@ a wrapper around `fastmod` which accepted every match unless given `-i`.
 `rsub` is now an alias for `fastmod`,
 so it asks about each match unless given `--accept-all`,
 and `-i` means `--ignore-case`.
+
+## `umask 002`
+
+Last present in commit `00ef8cdb`,
+in `dotfiles/bashrc` and `dotfiles/zsh.d/source_first.0.bootstrap`.
+It made new files group-writable.
+On macOS, all normal accounts share the group `staff`.
+Shells now keep the `umask` which they inherit.

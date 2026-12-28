@@ -11,9 +11,6 @@ if [[ -n "$SKIP_CUSTOM_CFG" ]] && $SKIP_CUSTOM_CFG; then
     return
 fi
 
-# Set the default umask
-umask 002
-
 # Print a message
 echo -e "$(tput setaf 2)-> bashrc$(tput sgr0)"
 
