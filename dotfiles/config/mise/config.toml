@@ -18,6 +18,8 @@ usage = { version = "latest", workflow = "publish-cli.yml" }
 "brew-cask:font-fira-code" = { os = ["linux", "macos"] }
 "brew:zsh-autosuggestions" = { os = ["macos"] }
 "brew:zsh-syntax-highlighting" = { os = ["macos"] }
+"apt:build-essential" = "latest"
+"apt:xclip" = "latest"
 "apt:zsh-autosuggestions" = "latest"
 "apt:zsh-syntax-highlighting" = "latest"
 

@@ -189,42 +189,14 @@ fi
 # TODO Somehow automatically perform no-extension file-association?
 # https://superuser.com/a/13947/199803
 
-# Install dev tools (Debian-based only)
-installusingapt=false
-if hash apt-get 2>/dev/null; then
-    installusingapt=true
-fi
-
-havetoolchain=false
-if hash g++ 2>/dev/null; then
-    havetoolchain=true;
-else
-    if hash clang++ 2>/dev/null; then
-        havetoolchain=true;
-    else
-        if $installusingapt; then
-            echo Installing build-essential using apt
-            sudo apt-get install build-essential
-            if [[ $? -eq 0 ]]; then
-                havetoolchain=true
-            fi
-        fi
-    fi
-fi
-
-if $installusingapt; then
-    echo Installing xclip using apt
-    sudo apt-get install xclip
-fi
-
 # TODO: install Scoop and/or WinGet?
 
 # TODO: consider installing `zk` (which requires `sqlite3` as well): https://github.com/sirupsen/zk
 
 # Tools are listed in `dotfiles/config/mise/config.toml`.
 if ! ${WINDOWS}; then
-    mise install --yes
     mise bootstrap packages apply --yes
+    mise install --yes
     echo Checking for Rust updates
     mise exec -- rustup update
 fi
