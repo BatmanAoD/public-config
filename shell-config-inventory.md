@@ -27,7 +27,7 @@ Custom features in regular use, which a new shell would need:
 | `edit` | 5033 |
 | `cd` (`godir`) | 3558 |
 | `up` | 252 |
-| `rsub` (`global_repl`) | 110 |
+| `rsub` | 110 |
 | `absp` | 93 |
 | `histin` / `histout` | 78 / 29 |
 | `back` | 56 |
@@ -118,17 +118,16 @@ Sourced early, because aliases are expanded when a function is defined.
 | `mv`, `cp` | Ask before overwriting (`-i`) | 306, 241 |
 | `find` | Follows symlinked arguments (`-H`) | 156 |
 | `mkdir` | `-p` | 112 |
-| `absp` / `abspath` | Absolute path, shortened to `~user`; Windows path under WSL | 93 / 0 |
+| `absp` | Alias for the `abspath` script | 93 |
 | `less` | `$PAGER` | 66 |
 | `ll` | `ls -lA` | 54 |
 | `open` | Platform file opener (`xdg-open` etc.; native on macOS; none on Windows or WSL) | 45 |
-| `extract` | Unpacks an archive based on its extension | 19 |
 | `lsplain` | Bare file names | 8 |
 | `p`, `more` | `$PAGER` | 2, 2 |
 | `mdcat` | Plain `bat` for Markdown | 0 (used by startup notes) |
 | `follow` | Clear, then `tail -F` from the start | 0 |
 | `addpath` | Alias for `ensure_on_path_if_exists` | 0 |
-| `tildepath` | Replaces a home directory prefix with `~user` | indirect |
+| `tildepath` (`sh.d/rc.tildepath`) | Replaces a home directory prefix with `~user`; also used by `abspath` | indirect |
 
 ## Navigation (`sh.d/rc.navigation`)
 
@@ -146,14 +145,14 @@ Sourced early, because aliases are expanded when a function is defined.
 
 | Name | Summary | Uses |
 |---|---|---|
-| `edit` | Open files in the preferred editor (`neovide`, `nvim-qt`, `gvim`, `code`, `vim`, `vi`) | 5033 |
+| `edit` | Alias for the `edit` script | 5033 |
 | `edvar` | Edit a variable's value in the editor | 1 |
 
 ## Search and replace (`sh.d/rc.search`)
 
 | Name | Summary | Uses |
 |---|---|---|
-| `rsub`, `gr`, `global_repl` | Search and replace in many files (`fastmod`); `-i` confirms each match | 110, 0, 0 |
+| `rsub` | Alias for `fastmod` | 110 |
 | `findconflicts` | Find leftover conflict markers | 0 |
 
 ## Shell and history helpers (`sh.d/rc.shell`, `bash.d/shell`, `zsh.d/history`)
@@ -209,6 +208,9 @@ Bash only; `zsh` has spelling correction instead.
 | `inputrc` | vi mode, `operate-and-get-next` on `o`, `:q` cancels the line, `ESC ESC` completes | key bindings |
 | `config/starship.toml` | Prompt configuration | n/a |
 | `bin/clean-vim-undo` | Delete Vim undo files of deleted files | 0 |
+| `bin/abspath` | Absolute paths, shortened to `~user`; Windows paths under WSL and Cygwin | as `absp` |
+| `bin/edit` | Open files in the preferred editor (`neovide`, `nvim-qt`, `gvim`, `code`, `vim`, `vi`) | as `edit` |
+| `bin/extract` | Unpacks an archive based on its extension | 19 |
 | `bin/fileselect` | Symlink files into a temporary directory and open it | 0 |
 
 ## TODO notes

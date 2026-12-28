@@ -1,0 +1,25 @@
+#!/usr/bin/env -S usage bash
+#USAGE about "Print absolute paths, with home directories shortened to `~user`"
+#USAGE arg "[path]..." help="Paths to resolve; defaults to the current directory"
+
+. "$(dirname "$(readlink -f -- "$0")")/../dotfiles/sh.d/rc.tildepath"
+
+eval "paths=(${usage_path-})"
+if [[ ${#paths[@]} -eq 0 ]]; then
+    paths=("$PWD")
+fi
+
+for targ in "${paths[@]}"; do
+    tmp_path="$(readlink -f -- "$targ")"
+    if grep -qE "([Mm]icrosoft|WSL)" /proc/version 2>/dev/null; then
+        # If the file does not yet exist, wslpath will fail. Split off the
+        # filename so that wslpath only fails if the directory does not yet
+        # exist.
+        tmp_path="$(wslpath -wa -- "$(dirname "$tmp_path")")"'\'"$(basename "$tmp_path")"
+    elif [[ -d ${WINDIR-} ]] && hash cygpath 2>/dev/null; then
+        tmp_path="$(cygpath -w -- "$tmp_path")"
+    else
+        tmp_path="$(tildepath "$tmp_path")"
+    fi
+    echo "$tmp_path"
+done

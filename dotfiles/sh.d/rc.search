@@ -4,22 +4,4 @@
 # Find leftover git conflict markers
 alias findconflicts="rg '^<<<<<<<|^\|{7}|^=======$|^>>>>>>>'"
 
-# Search-and-replace in multiple files; `-i` asks about each match
-global_repl ()
-{
-    local dirname="." mode=(--accept-all)
-    while true; do
-        case $1 in
-            -d) dirname="$2"; shift 2 ;;
-            -i) mode=(); shift ;;
-            *) break ;;
-        esac
-    done
-    if [[ $# -ne 2 ]]; then
-        echo "USAGE: global_repl [-i] [-d <dir>] <pattern> <replacement>" >&2
-        return 1
-    fi
-    fastmod "${mode[@]}" "$1" "$2" "$dirname"
-}
-alias gr=global_repl
-alias rsub=global_repl
+alias rsub=fastmod

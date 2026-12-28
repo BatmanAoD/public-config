@@ -1,0 +1,29 @@
+#!/usr/bin/env -S usage bash
+#USAGE about "Unpack an archive into the current directory, based on its extension"
+#USAGE arg "<archive>" help="Archive to unpack"
+
+# I think this is from http://stackoverflow.com/a/27433887/1858225
+file=$usage_archive
+if [[ ! -f $file ]]; then
+    echo "'$file' is not a valid file!" >&2
+    exit 1
+fi
+
+case $file in
+    *.tar.bz2) tar xvjf "$file" ;;
+    *.tar.gz) tar xvzf "$file" ;;
+    *.tar.xz) tar xJf "$file" ;;
+    *.bz2) bunzip2 "$file" ;;
+    *.rar) rar x "$file" ;;
+    *.gz) gunzip "$file" ;;
+    *.tar) tar xvf "$file" ;;
+    *.tbz2) tar xvjf "$file" ;;
+    *.tgz) tar xvzf "$file" ;;
+    *.zip) unzip "$file" ;;
+    *.Z) uncompress "$file" ;;
+    *.7z) 7z x "$file" ;;
+    *)
+        echo "don't know how to extract '$file'..." >&2
+        exit 1
+        ;;
+esac

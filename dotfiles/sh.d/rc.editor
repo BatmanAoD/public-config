@@ -3,7 +3,7 @@
 
 # The editor is chosen in `sh.d/env`.
 
-edit () { "$NEWWINDOW_EDIT_CMD" "$@" ; }
+alias edit="$HOME/bin/edit"
 
 edvar() {
     eval echo \$$1 > $TMP/editvar_$1

@@ -241,3 +241,11 @@ after the move to Neovim.
 
 Last present in commit `3bcf1c53`, in `dotfiles/bash.d/source_first.4.files`:
 aliases for `$PAGER`, covering typos of `more`.
+
+## `global_repl` and `gr`
+
+Last present in commit `0476a5a7`, in `dotfiles/sh.d/rc.search`:
+a wrapper around `fastmod` which accepted every match unless given `-i`.
+`rsub` is now an alias for `fastmod`,
+so it asks about each match unless given `--accept-all`,
+and `-i` means `--ignore-case`.

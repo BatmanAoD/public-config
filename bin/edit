@@ -1,0 +1,7 @@
+#!/usr/bin/env -S usage bash
+#USAGE about "Open files in the preferred editor, which `sh.d/env` chooses"
+#USAGE unknown_flags "value"
+#USAGE arg "[file]..." help="Files and editor options" double_dash="preserve"
+
+eval "args=(${usage_file-})"
+exec "${NEWWINDOW_EDIT_CMD:?no editor was found}" "${args[@]}"
