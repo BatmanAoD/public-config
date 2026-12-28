@@ -1,3 +1,4 @@
+* RipGrep: http://rkd.me.uk/posts/2019-05-27-code-navigation.html
 * Camel- and Snake- case motion: https://github.com/bkad/CamelCaseMotion
 * Rust: https://startupsventurecapital.com/rust-ide-repl-in-vim-11daa921a2c4
   * Be sure to try REPL.
