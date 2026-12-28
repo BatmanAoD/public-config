@@ -214,3 +214,17 @@ A function which defines further functions (such as `projc++`) could register it
 
 - in `functions_with_defs`, so that `defallfuncs` (`dotfiles/bash.d/shell`) defined all of them
 - in `extraconfigcmds`, so that `reload` (`dotfiles/bashrc`) ran it again
+
+## Hand-written symlinking in `install`
+
+Last present in commit `3bcf1c53`.
+`mise dot apply` replaced it,
+using the `[dotfiles]` table in `dotfiles/config/mise/config.toml`.
+The following behavior was not carried over:
+
+- links for matching files in `~/private-config/dotfiles/`
+- `~/.profile.ps1`
+- a link to `plug.vim` in the Neovim configuration directory
+  (Neovim finds it in `~/.vim` through `runtimepath`)
+- `win_symlink` in `dotfiles/bash.d/source_first.0.bootstrap`,
+  which created links on Windows with `mklink`

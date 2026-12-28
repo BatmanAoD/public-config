@@ -21,18 +21,19 @@ set +u
 set -e
 set -u
 
-# We use aliases in this script.
-shopt -s expand_aliases
-
 install_tools=false
+force=
 while [[ ! -z "${1+x}" ]]; do
     PARAM=`echo $1 | awk -F= '{print $1}'`
     case $PARAM in
         -t | --tools)
             install_tools=true
             ;;
+        -f | --force)
+            force=--force
+            ;;
         *)
-            echo "Usage: $0 [-t|--tools]"
+            echo "Usage: $0 [-t|--tools] [-f|--force]"
             exit 1
             ;;
     esac
@@ -51,106 +52,36 @@ if $WINDOWS; then
 To set the HOME variable to your user-profile directory, manually create
 it and assign it to '%USERPROFILE%'.
 WIN_HOME_INSTRUCTIONS
-    alias universal_symlink=win_symlink
-else
-    alias universal_symlink='ln -s'
 fi
 read dummy
 
-link_s () {
-    if [[ $# -eq 1 ]]; then
-        new_link="$(basename "${1}")"
-    elif [[ $# -eq 2 ]]; then
-        new_link="${2}"
-    else
-        echo "ERROR: symlink creation requires one or two arguments!" >&2
-        # Currently, we *exit* with *error*...because this is a script bug.
-        exit 64
-    fi
-    if [[ -h "${new_link}" ]]; then rm "${new_link}"; fi
-    if [[ -e "${new_link}" ]]; then
-        # XXX TODO: Provide option to force overwrite.
-        echo "ERROR: Can't overwrite non-symlink file: ${new_link}" >&2
-        return 23
-    else
-        universal_symlink "${1}" "${new_link}"
-    fi
-}
-
 cd ~
 
-shopt -s nullglob
-
-# `.bashrc` almost always exists as a non-symlinked file.
-# On Windows, shells don't have permission to create symlinks by default, so
-# setting up the symlinks can fail. When that happens, we don't want to have
-# lost the original bashrc.
-if [[ (-e ~/.bashrc) && !(-h ~/.bashrc) ]]; then
-    orig_bashrc="$(mktemp -t bashrc.XXX)"
-    cat ~/.bashrc > "$orig_bashrc"
-    rm -f ~/.bashrc
-    restore_orig_bashrc () {
-        echo "Restoring original .bashrc file"
-        rm -f ~/.bashrc
-        mv "$orig_bashrc" ~/.bashrc
-    }
-    trap restore_orig_bashrc ERR 
-    trap "rm -f '$orig_bashrc'" EXIT 
+PATH="$HOME/.local/bin:$PATH"
+if ! hash mise 2>/dev/null; then
+    if ${WINDOWS}; then
+        echo "mise is not installed; run install.ps1 first" >&2
+        exit 1
+    elif hash curl 2>/dev/null; then
+        echo Installing mise
+        curl -fsSL https://mise.run | sh
+    elif hash wget 2>/dev/null; then
+        echo Installing mise
+        wget -qO- https://mise.run | sh
+    else
+        echo "Neither 'curl' nor 'wget' is installed; can't install mise" >&2
+        exit 1
+    fi
 fi
 
-# TODO: consider using a dotfiles manager; probably either toml-bombadil or chezmoi
-for prog in bash input gdb irb vim zsh git ycm ripgrep profile wezterm sh; do
-    echo Installing rc files for ${prog}
-    for file in ~/public-config/dotfiles/${prog}* ~/private-config/dotfiles/${prog}*; do
-        rcname=".$(basename "${file}")"
-        link_s "${file}" ${rcname}
-    done
-done
-
-if [[ -v orig_bashrc ]]; then
-    # We've successfully overwritten the old bashrc file.
-    rm -f "$orig_bashrc"
-    trap - ERR 
-    trap - EXIT
-fi
-
-NVIM_PATH=~/.config/nvim
 if ${WINDOWS}; then
     # TODO change Windows options using Powershell, e.g. show file extensions
     # in Explorer:
     # http://stackoverflow.com/a/8110982/1858225
-    link_s .vim vimfiles
-    NVIM_PATH="$LOCALAPPDATA/nvim"
+    mkdir -p ~/.vim
 fi
-
-# Config files that don't live directly in $HOME
-mkdir -p "${NVIM_PATH}"
-link_s ~/public-config/dotfiles/nvim "${NVIM_PATH}/init.vim"
-mkdir -p ~/.config
-link_s ~/public-config/dotfiles/starship.toml ~/.config/starship.toml
-mkdir -p ~/.config/mise
-mise_config=~/.config/mise/config.toml
-if [[ -e "$mise_config" && ! -h "$mise_config" ]]; then
-    mv -f "$mise_config" "${mise_config}.old"
-fi
-link_s ~/public-config/dotfiles/mise-global.toml "$mise_config"
-
-# `jj config path` autopopulates an empty file.
-if ! hash jj 2>/dev/null; then
-    echo "jj not installed; not symlinking jj config"
-else
-    echo "Installing config file for jj"
-    jj_path="$(jj config path --user)"
-    if [[ !(-h ~/"$jj_path") ]]; then
-        if [[ $(du -k "${jj_path}" | cut -f1) -ne 0 ]]; then
-            # Keep at most one copy of existing non-symlink files
-            mv -f "$jj_path" "${jj_path}.old"
-        else
-            rm "$jj_path"
-        fi
-    fi
-    link_s ~/public-config/dotfiles/jj.toml "$jj_path"
-fi
+MISE_GLOBAL_CONFIG_FILE=~/public-config/dotfiles/config/mise/config.toml \
+    mise dot apply --yes ${force}
 
 echo "Installing common options for git"
 # I assume `git` is installed, because that's the easiest way to get a copy of
@@ -162,18 +93,6 @@ git config --global core.excludesfile "$(pathgitconf ~/.gitignore)"
 git config --global user.name "Kyle J Strand"
 # ...but not always the same email. TODO add this to the interactive component
 # at the beginning of the script
-
-mkdir -p ~/bin
-cd ~/bin
-for prog in ~/public-config/bin/*; do
-    basename="$(basename "${prog}")"
-    if [[ ! -e "${basename}" ]]; then
-        echo "Installing '~/bin/${basename}'"
-        link_s "${prog}"
-    else
-        echo "'${basename}' already installed"
-    fi
-done
 
 if ${LINUX_ANY}; then
     # Linux-specific
@@ -245,6 +164,7 @@ fi
 ##############################################################################
 # TODO: how can we determine if the installed vim feature-set is sufficient for
 # the plugins I'm using? (`vim --version | grep <something>`?)
+# TODO ultimately this should *NOT* depend on Vim.
 vim_plug=autoload/plug.vim
 vim_plugin_mgr=~/.vim/${vim_plug}
 # XXX this... doesn't work at all on Windows...?
@@ -268,12 +188,6 @@ fi
 
 # TODO Somehow automatically perform no-extension file-association?
 # https://superuser.com/a/13947/199803
-
-# TODO ultimately this should *NOT* depend on Vim.
-if [[ -e "$vim_plugin_mgr" && ! -e "${NVIM_PATH}/${vim_plug}" ]]; then
-    mkdir -p "${NVIM_PATH}/$(dirname "${vim_plug}")"
-    link_s "$vim_plugin_mgr" "${NVIM_PATH}/${vim_plug}"
-fi
 
 # Install dev tools (Debian-based only)
 installusingapt=false
@@ -307,30 +221,12 @@ fi
 
 # TODO: consider installing `zk` (which requires `sqlite3` as well): https://github.com/sirupsen/zk
 
-# Tools are listed in `dotfiles/mise-global.toml`.
+# Tools are listed in `dotfiles/config/mise/config.toml`.
 if ! ${WINDOWS}; then
-    PATH="$HOME/.local/bin:$PATH"
-    if ! hash mise 2>/dev/null; then
-        if hash curl 2>/dev/null; then
-            echo Installing mise
-            curl -fsSL https://mise.run | sh
-        elif hash wget 2>/dev/null; then
-            echo Installing mise
-            wget -qO- https://mise.run | sh
-        else
-            echo "Neither 'curl' nor 'wget' is installed; not installing mise" >&2
-        fi
-    fi
-
-    if ! hash mise 2>/dev/null; then
-        echo "Can't install tools; mise not installed!" >&2
-    else
-        cd ~
-        mise install --yes
-        mise bootstrap packages apply --yes
-        echo Checking for Rust updates
-        mise exec -- rustup update
-    fi
+    mise install --yes
+    mise bootstrap packages apply --yes
+    echo Checking for Rust updates
+    mise exec -- rustup update
 fi
 
 # TODO install `broot`? Needs a script, `br`, to be sourced. Just symlink

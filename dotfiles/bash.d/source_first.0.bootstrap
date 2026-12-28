@@ -4,32 +4,6 @@
 # Functions and other setup used by other public-config scripts, *including*
 # `install`, *and* sourced by `.bashrc`.
 
-# Using `-n` b/c `-v` is not supported yet in Oil
-if [[ -n "${WINDIR+x}" ]]; then
-    WINDOWS=true
-    # Windows linking command based on http://stackoverflow.com/a/25394801/1858225
-    # Ideally, in standard bash setup on Windows, this would be an alias for
-    # `ln` that uses the `/h` flag if `-s` is not given as an argument.
-    win_symlink() {
-        if [[ $# -ne 2 ]]; then
-            echo "Usage: win_symlink <target> <new_link>" >&2
-            return 1
-        fi
-        target="$(cygpath -w "${1}")"
-        new_link="$(cygpath -w "${2}")"
-        echo "Making symlink: ${new_link} -> ${target}"
-        # Windows needs to be told if it's a directory or not. Infer that.
-        # Cygpath should already have performed the directory-separator conversion.
-        if [[ -d "$target" ]]; then
-            cmd <<< "mklink /D \"$new_link\" \"$target\"" > /dev/null
-        else
-            cmd <<< "mklink \"$new_link\" \"$target\"" > /dev/null
-        fi
-    }
-else
-    WINDOWS=false
-fi
-
 OS_NAME="$(uname -s)"
 LINUX_ANY=false
 MAC_OSX=false

@@ -29,14 +29,9 @@ else {
     wsl --install
 }
 
-# Tools
-$miseConfigDir = "$HOME\.config\mise"
-if (!(test-path $miseConfigDir)) {
-    mkdir $miseConfigDir > $null
-}
-$miseConfig = "$miseConfigDir\config.toml"
-if ((test-path $miseConfig) -and ((Get-FileHash $miseConfig).Hash -ne (Get-FileHash $PSScriptRoot\dotfiles\mise-global.toml).Hash)) {
-    mv -Force $miseConfig "$miseConfig.old"
-}
-cp $PSScriptRoot\dotfiles\mise-global.toml $miseConfig
+# Dotfiles and tools
+New-Item -ItemType Directory -Force "$HOME\.vim" > $null
+$env:MISE_GLOBAL_CONFIG_FILE = "$PSScriptRoot\dotfiles\config\mise\config.toml"
+mise dot apply --yes
+Remove-Item Env:MISE_GLOBAL_CONFIG_FILE
 mise install --yes

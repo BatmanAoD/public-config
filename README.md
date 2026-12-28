@@ -14,18 +14,21 @@ However, if you do not already have your own config files you'd like to preserve
 git clone https://github.com/BatmanAoD/public-config ~/public-config
 ~/public-config/install
 ```
-Note that the `install` script does **not** automatically replace existing `rc` scripts, so you may need to delete them (e.g. `rm -f ~/.bashrc`) first.
+The `install` script does **not** replace existing files, such as `~/.bashrc`, on its own.
+Use `install --force` to replace them;
+`mise` keeps the originals in `~/.local/state/mise/dotfiles-backups/`.
 
 To install tools, use `install --tools`.
 Most of them are managed by [`mise`](https://mise.jdx.dev),
-as listed in `dotfiles/mise-global.toml`.
+as listed in `dotfiles/config/mise/config.toml`.
 
 The `bashrc` file here assumes that `stderred` is installed in `/usr/lib/stderred`, which is a **shared** location (and therefore requires root permission, e.g. through `sudo`, for installation). Every time the `bashrc` file is loaded, if `stderred` is not found in the expected location, it will issue a warning that cites the URL of the `stderred` GitHub repo.
 
 config files included directly
 -----------
- * most rc files of the form ~/.<type> are included in this directory simply
-    as <type>. To set up for use, make symlinks to them, then prepend a `.`.
+ * most rc files of the form ~/.<type> are in `dotfiles` as <type>,
+    and files for `~/.config` are in `dotfiles/config`.
+    The `[dotfiles]` table in `dotfiles/config/mise/config.toml` lists the links.
  * Various general-use scripts, which should be linked to in ~/bin; not
         exactly "config" files, but still used to configure a standardized
         working environment

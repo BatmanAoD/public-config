@@ -1,0 +1,44 @@
+min_version = "2026.12.16"
+
+[tools]
+bat = "latest"
+"cargo:fastmod" = "latest"
+cargo-binstall = "latest"
+cmake = "latest"
+fd = "latest"
+fzf = "latest"
+jj = "latest"
+ripgrep = "latest"
+rust = "stable"
+starship = "latest"
+tokei = "latest"
+usage = { version = "latest", workflow = "publish-cli.yml" }
+
+[bootstrap.packages]
+"brew-cask:font-fira-code" = { os = ["linux", "macos"] }
+
+[settings]
+idiomatic_version_file_enable_tools = ["rust"]
+dotfiles.windows_symlinks = true
+
+[dotfiles]
+"~/.config" = { source = "~/public-config/dotfiles/config", mode = "symlink-each" }
+"~/bin" = { source = "~/public-config/bin", mode = "symlink-each" }
+"~/.bash.d" = "~/public-config/dotfiles/bash.d"
+"~/.bashrc" = "~/public-config/dotfiles/bashrc"
+"~/.gdbinit" = "~/public-config/dotfiles/gdbinit"
+"~/.gitignore" = "~/public-config/dotfiles/gitignore"
+"~/.inputrc" = "~/public-config/dotfiles/inputrc"
+"~/.irbrc" = "~/public-config/dotfiles/irbrc"
+"~/.profile" = "~/public-config/dotfiles/profile"
+"~/.ripgreprc" = "~/public-config/dotfiles/ripgreprc"
+"~/.ripgreprc_win" = "~/public-config/dotfiles/ripgreprc_win"
+"~/.sh.d" = "~/public-config/dotfiles/sh.d"
+"~/.vim_plugins" = "~/public-config/dotfiles/vim_plugins"
+"~/.vimrc" = "~/public-config/dotfiles/vimrc"
+"~/.vimrcpluglist" = "~/public-config/dotfiles/vimrcpluglist"
+"~/.wezterm.lua" = "~/public-config/dotfiles/wezterm.lua"
+"~/.zshrc" = "~/public-config/dotfiles/zshrc"
+"~/AppData/Local/nvim/init.vim" = { source = "~/public-config/dotfiles/config/nvim/init.vim", variants = [{ os = "windows" }] }
+"~/AppData/Roaming/jj/config.toml" = { source = "~/public-config/dotfiles/config/jj/config.toml", variants = [{ os = "windows" }] }
+"~/vimfiles" = { source = "~/.vim", variants = [{ os = "windows" }] }

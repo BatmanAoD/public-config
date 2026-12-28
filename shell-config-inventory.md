@@ -65,7 +65,6 @@ Everything else was typed at most twice, mostly never.
 |---|---|---|
 | Platform flags | `WINDOWS`, `CYGWIN`, `WSL`, `LINUX_ANY`, `LINUX_NATIVE`, `MAC_OSX` | n/a |
 | `check_if_native_linux` | Linux without SSH, VM, or WSL | indirect |
-| `win_symlink` | `ln -s` replacement on Windows | indirect (`install`) |
 | `pathgitconf` | Path format for Git config on Windows | indirect (`install`) |
 | Identity | Known user names, `primary_HOME`, `toolsbld_path`, `stderred_path` | n/a |
 
@@ -184,7 +183,7 @@ Sourced early, because Bash expands aliases when a function is defined.
 | Chunk | Summary | Uses |
 |---|---|---|
 | `inputrc` | vi mode, `operate-and-get-next` on `o`, `:q` cancels the line, `ESC ESC` completes | key bindings |
-| `starship.toml` | Prompt configuration | n/a |
+| `config/starship.toml` | Prompt configuration | n/a |
 | `bin/clean-vim-undo` | Delete Vim undo files of deleted files | 0 |
 | `bin/fileselect` | Symlink files into a temporary directory and open it | 0 |
 
@@ -202,5 +201,5 @@ Summarized from all `TODO` and `XXX` comments in shell configuration, `install`,
 | Platform | Detect VNC/RDP, a running X server; check CAPS mapping |
 | Tools | Try `atuin` again |
 | SSH | Is `ssh-agent` setup needed |
-| `install` | Explain manual steps; skippable and configurable steps; persistent confirmation; force overwrite; dotfiles manager; optional tools (`broot`, `zk`, `how2`); Vim feature detection and Neovim independence; SSH key generation; Windows options; sandbox directory |
+| `install` | Explain manual steps; skippable and configurable steps; persistent confirmation; optional tools (`broot`, `zk`, `how2`); Vim feature detection and Neovim independence; SSH key generation; Windows options; sandbox directory |
 | `README.md` | `local` variables in functions; one file for easily changed options; reorganize `.vimrc` |
