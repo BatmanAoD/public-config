@@ -121,7 +121,8 @@ Code/commits/PRs: normal. Off: "stop caveman" / "normal mode".
 - I use `jj` (Jujutsu) — git is in headless mode.
 - No visible `.git` in some workspaces. If `.git` dir is needed, try `jj git colocation enable`.
 - Use `jj` commands when known; `git` still works as fallback.
-- Do not make new commits unless I request that.
+- Always commit your changes in workspaces that you manage;
+  do not make new commits in the 'primary' workspace unless explicitly asked to do so.
 - Do not change `jj` settings for a workspace that you did not create, unless asked.
 - Current branch: `jj b l -r @- -T 'name'`
 - Diff: `jj diff --git --no-pager`
